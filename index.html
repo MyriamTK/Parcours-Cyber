@@ -48,6 +48,8 @@ a{color:inherit}
 .ring{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--mag) calc(var(--p)*1%),var(--line) 0)}
 .ring::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--land)}
 .menu a[aria-current=page] .ring::after{background:var(--ink)}
+.acct{min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid #fbfbf2;background:transparent;color:#fbfbf2;font-weight:700;cursor:pointer;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.acct.on{background:#fbfbf2;color:#13242e}
 @media(max-width:520px){.pill{display:none}}
 @media(max-width:700px){.bar{position:static}.tl a{padding:8px}.srch{order:5;flex-basis:100%;max-width:none}html{scroll-padding-top:16px}}
 </style>
@@ -57,6 +59,7 @@ a{color:inherit}
   <nav class="tl" aria-label="Sections"><a href="#accueil" data-k="accueil">Carte</a><a href="#glossaire" data-k="glossaire">Glossaire</a></nav>
   <label class="srch"><span style="position:absolute;left:-9999px">Rechercher</span><input id="q" type="search" placeholder="Rechercher : DORA, Kerberos, A05, RTO..." autocomplete="off"></label>
   <span class="pill" id="pill">0 %</span>
+  <button class="acct" id="acct" hidden>Se connecter</button>
 </header>
 <nav class="menu" id="menu" aria-label="Thèmes"></nav>
 </div>
@@ -100,6 +103,22 @@ main{min-height:70vh}
 .note{color:var(--mute);font-size:14px}
 @media(max-width:820px){.cert{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.mod{position:fixed;inset:0;z-index:50;background:rgba(7,18,26,.6);display:grid;place-items:center;padding:16px}
+.mod[hidden]{display:none}
+.dlg{background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(20px,3vw,30px);width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 60px -20px #000}
+.dlg h2{font-size:26px;margin-bottom:6px}
+.dlg input[type=email]{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--land);padding:10px 14px;font-size:16px;margin:12px 0}
+.dlg .msg{min-height:1.4em;font-weight:600;margin:8px 0 0}
+.dlg .legal{font-size:13px;color:var(--mute);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.sync{font-size:13px;color:var(--mute)}
+.tbl{width:100%;border-collapse:collapse;margin-top:16px;background:var(--paper);border-radius:12px;overflow:hidden;font-size:15px}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{font-size:13px;color:var(--mute)}
+.tbl td.n{text-align:right;white-space:nowrap}
+@media(max-width:640px){.tbl thead{display:none}.tbl tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.tbl td{border:0;padding:3px 12px;text-align:left}.tbl td.n{text-align:left}.tbl td::before{content:attr(data-l) " : ";color:var(--mute);font-size:13px}}
+</style>
+<div class="mod" id="mod" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="dlg" id="dlg"></div></div>
 <main id="app" tabindex="-1"></main>
 
 <style>
@@ -736,6 +755,18 @@ window.PC.G=[
 
 </script>
 <script>
+/* ===== CONFIGURATION SUPABASE : à compléter =====
+   URL et clé publique : Supabase > Project Settings > API.
+   Ne mettez JAMAIS la clé "service_role" ici.
+   Laissez vide pour un fonctionnement sans comptes (progression locale). */
+window.PC_CONFIG={
+  SUPABASE_URL:``,
+  SUPABASE_KEY:``,
+  CONTACT_RGPD:``   /* adresse e-mail de contact pour les données personnelles */
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
 {
 const PC=window.PC||{T:[],C:[],G:[]};
 const T=PC.T,C=PC.C||[],G=(PC.G||[]).slice().sort((a,b)=>a[0].localeCompare(b[0],`fr`));
@@ -749,7 +780,14 @@ const strip=s=>s.replace(/<[^>]+>/g,` `).replace(/&[a-z]+;/g,` `);
 
 let S={read:{},quiz:{},exam:{},cert:`secplus`};
 try{const r=JSON.parse(localStorage.getItem(`pc-progress-v2`)||`null`);if(r&&r.read)S=Object.assign(S,r)}catch(e){}
-const save=()=>{try{localStorage.setItem(`pc-progress-v2`,JSON.stringify(S))}catch(e){}};
+const CFG=window.PC_CONFIG||{};
+let sb=null,SES=null,IS_TRAINER=false,pushT=null;
+try{if(CFG.SUPABASE_URL&&CFG.SUPABASE_KEY&&window.supabase)sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{auth:{flowType:`implicit`,persistSession:true,detectSessionInUrl:true}})}catch(e){sb=null}
+const save=()=>{try{localStorage.setItem(`pc-progress-v2`,JSON.stringify(S))}catch(e){}if(sb&&SES){clearTimeout(pushT);pushT=setTimeout(push,800)}};
+async function push(){if(!sb||!SES)return;try{const{error}=await sb.from(`progress`).upsert({user_id:SES.user.id,email:SES.user.email,data:S,updated_at:new Date().toISOString()});if(error)console.warn(error.message)}catch(e){console.warn(e)}}
+function merge(r){if(!r)return;Object.assign(S.read,r.read||{});for(const k of [`quiz`,`exam`])for(const[id,v]of Object.entries(r[k]||{}))S[k][id]=Math.max(S[k][id]||0,v);if(r.cert&&!S.cert)S.cert=r.cert}
+async function pull(){if(!sb||!SES)return;try{const{data,error}=await sb.from(`progress`).select(`data`).eq(`user_id`,SES.user.id).maybeSingle();if(!error&&data)merge(data.data);try{localStorage.setItem(`pc-progress-v2`,JSON.stringify(S))}catch(e){}await push()}catch(e){console.warn(e)}}
+async function checkTrainer(){IS_TRAINER=false;if(!sb||!SES)return;try{const{data}=await sb.from(`formateurs`).select(`email`).maybeSingle();IS_TRAINER=!!data}catch(e){}}
 
 const lid=(t,i)=>`${t.id}-l${i+1}`;
 const done=t=>t.L.filter((_,i)=>S.read[lid(t,i)]).length;
@@ -943,11 +981,12 @@ pwd(el,x){
 /* ---------- routage ---------- */
 let kb=null;
 function route(){
-  kb=null;const h=decodeURIComponent(location.hash.slice(1))||`accueil`;let cur=``,m;
+  kb=null;let h=decodeURIComponent(location.hash.slice(1))||`accueil`;if(/access_token=|error_description=|type=magiclink/.test(h))h=`accueil`;let cur=``,m;
   if(h===`glossaire`){cur=`glossaire`;glossary()}
   else if(m=h.match(/^examen-([a-z0-9-]+)$/)){const c=C.find(x=>x.id===m[1]);if(c){if(!Z||Z.kind!==`exam`||Z.id!==c.id||Z.i>=Z.qs.length)startExam(c);quiz()}else home()}
   else if(m=h.match(/^([a-z0-9]+)-quiz$/)){const t=byId[m[1]];if(t){cur=t.id;if(!Z||Z.kind!==`theme`||Z.id!==t.id||Z.i>=Z.qs.length)startTheme(t);quiz()}else home()}
   else if(m=h.match(/^([a-z0-9]+)-l(\d+)$/)){const t=byId[m[1]],i=+m[2]-1;if(t&&t.L[i]){cur=t.id;lesson(t,i)}else home()}
+  else if(h===`formateur`){cur=``;dashboard()}
   else if(byId[h]){cur=h;theme(byId[h])}
   else{cur=`accueil`;home()}
   chrome(cur);window.scrollTo(0,0);
@@ -959,7 +998,58 @@ app.addEventListener(`click`,e=>{
 document.addEventListener(`keydown`,e=>{if(kb)kb(e)});
 $(`#q`).addEventListener(`input`,e=>{const v=e.target.value;if(v.trim().length>=2){search(v);chrome(``)}else route()});
 window.addEventListener(`hashchange`,()=>{$(`#q`).value=``;route()});
+/* ---------- comptes ---------- */
+const mod=$(`#mod`),dlg=$(`#dlg`),acct=$(`#acct`);
+function paintAcct(){if(!sb){acct.hidden=true;return}acct.hidden=false;acct.classList.toggle(`on`,!!SES);acct.textContent=SES?SES.user.email:`Se connecter`}
+function legal(){return `<p class="legal">Votre adresse e-mail et votre progression sont utilisées uniquement pour vous connecter et sauvegarder votre parcours. Vous pouvez effacer vos données à tout moment depuis cette fenêtre.${CFG.CONTACT_RGPD?` Pour exercer vos droits (accès, rectification, suppression) : ${esc(CFG.CONTACT_RGPD)}.`:``}</p>`}
+function openAcct(){
+  if(SES){dlg.innerHTML=`<h2 id="mt">Mon compte</h2><p>Connecté avec <strong>${esc(SES.user.email)}</strong>.</p><p class="sync">Votre progression est synchronisée automatiquement : vous la retrouvez sur tous vos appareils.</p>
+    <div class="row" style="margin-top:16px">${IS_TRAINER?`<a class="btn mag" href="#formateur" data-close>Tableau de bord formateur</a>`:``}<button class="btn" id="out">Se déconnecter</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="wipe">Effacer ma progression en ligne</button><button class="btn alt" data-close>Fermer</button></div><p class="msg" id="mm" aria-live="polite"></p>${legal()}`}
+  else{dlg.innerHTML=`<h2 id="mt">Se connecter</h2><p>Recevez un lien de connexion par e-mail, sans mot de passe. Votre progression sera sauvegardée et retrouvée sur tous vos appareils.</p>
+    <form id="lf"><label style="position:absolute;left:-9999px" for="em">Adresse e-mail</label><input type="email" id="em" required placeholder="prenom.nom@exemple.fr" autocomplete="email"><div class="row"><button class="btn mag" type="submit">Recevoir le lien</button><button class="btn alt" type="button" data-close>Annuler</button></div></form><p class="msg" id="mm" aria-live="polite"></p>${legal()}`}
+  mod.hidden=false;const f=dlg.querySelector(`input,button`);if(f)f.focus();
+}
+const closeAcct=()=>{mod.hidden=true;acct.focus()};
+acct.addEventListener(`click`,openAcct);
+mod.addEventListener(`click`,e=>{if(e.target===mod||e.target.closest(`[data-close]`))closeAcct()});
+document.addEventListener(`keydown`,e=>{if(e.key===`Escape`&&!mod.hidden)closeAcct()});
+dlg.addEventListener(`submit`,async e=>{e.preventDefault();const em=dlg.querySelector(`#em`).value.trim(),mm=dlg.querySelector(`#mm`),b=dlg.querySelector(`[type=submit]`);b.disabled=true;mm.textContent=`Envoi en cours...`;
+  try{const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});mm.textContent=error?`Erreur : ${error.message}`:`Lien envoyé. Ouvrez l'e-mail reçu et cliquez sur le lien pour vous connecter.`}catch(err){mm.textContent=`Connexion impossible pour le moment.`}b.disabled=false});
+dlg.addEventListener(`click`,async e=>{
+  if(e.target.id===`out`){await sb.auth.signOut();closeAcct()}
+  if(e.target.id===`wipe`){const mm=dlg.querySelector(`#mm`);if(e.target.dataset.c!==`1`){e.target.dataset.c=`1`;e.target.textContent=`Confirmer l'effacement`;mm.textContent=`Cette action supprime votre progression en ligne et sur cet appareil.`;return}
+    try{await sb.from(`progress`).delete().eq(`user_id`,SES.user.id)}catch(err){}S={read:{},quiz:{},exam:{},cert:S.cert};try{localStorage.setItem(`pc-progress-v2`,JSON.stringify(S))}catch(err){}mm.textContent=`Progression effacée.`;route()}
+});
+
+/* ---------- tableau de bord formateur ---------- */
+async function dashboard(){
+  if(!sb||!SES||!IS_TRAINER){app.innerHTML=`<section class="band"><div class="in"><h1 style="font-size:32px">Tableau de bord formateur</h1><p class="lead">Accès réservé aux comptes formateurs connectés.</p></div></section>`;return}
+  app.innerHTML=`<section class="band"><div class="in"><h1 style="font-size:clamp(30px,4vw,44px)">Tableau de bord formateur</h1><p class="lead">Chargement des apprenants...</p></div></section>`;
+  const{data,error}=await sb.from(`progress`).select(`email,data,updated_at`).order(`updated_at`,{ascending:false});
+  if(error){app.querySelector(`.lead`).textContent=`Erreur : ${error.message}`;return}
+  const rows=data||[],fmt=d=>new Date(d).toLocaleDateString(`fr-FR`,{day:`numeric`,month:`short`,year:`numeric`});
+  const pctOf=r=>Math.round(Object.keys((r.data&&r.data.read)||{}).length/total*100);
+  const avg=rows.length?Math.round(rows.reduce((a,r)=>a+pctOf(r),0)/rows.length):0;
+  app.innerHTML=`<section class="band"><div class="in"><h1 style="font-size:clamp(30px,4vw,44px)">Tableau de bord formateur</h1>
+  <p class="lead">${rows.length} apprenant${rows.length>1?`s`:``} · progression moyenne ${avg} %</p>
+  <input type="text" id="df" placeholder="Filtrer par e-mail" aria-label="Filtrer par e-mail" style="margin-top:16px;max-width:360px">
+  <table class="tbl"><thead><tr><th>Apprenant</th><th>Leçons lues</th>${C.map(c=>`<th>Examen ${esc(c.n)}</th>`).join(``)}<th>Dernière activité</th></tr></thead><tbody>
+  ${rows.map(r=>{const d=r.data||{},ex=d.exam||{};return `<tr data-e="${esc((r.email||``).toLowerCase())}"><td data-l="Apprenant">${esc(r.email||`(sans e-mail)`)}</td><td class="n" data-l="Leçons lues">${pctOf(r)} %</td>${C.map(c=>`<td class="n" data-l="${esc(c.n)}">${ex[c.id]!=null?esc(ex[c.id])+` %`:`-`}</td>`).join(``)}<td class="n" data-l="Activité">${r.updated_at?fmt(r.updated_at):`-`}</td></tr>`}).join(``)||`<tr><td colspan="9">Aucun apprenant pour l'instant.</td></tr>`}
+  </tbody></table></div></section>`;
+  const df=app.querySelector(`#df`);df.addEventListener(`input`,()=>{const v=df.value.toLowerCase();app.querySelectorAll(`tbody tr[data-e]`).forEach(tr=>tr.hidden=!tr.dataset.e.includes(v))});
+}
+
+/* ---------- démarrage ---------- */
+paintAcct();
 route();
+if(sb){
+  sb.auth.onAuthStateChange((ev,session)=>{
+    const was=SES;SES=session||null;paintAcct();
+    if(SES&&(!was||was.user.id!==SES.user.id))setTimeout(async()=>{await pull();await checkTrainer();paintAcct();route()},0);
+    if(!SES&&was){IS_TRAINER=false;if(location.hash===`#formateur`)location.hash=`accueil`}
+  });
+}
 }
 </script>
 </body>
